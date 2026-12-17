@@ -529,7 +529,13 @@ const categoryMap=new Map(
 incomeExpenseCategories.map(account=>[account.id,account])
 );
 
+   
+console.log("HISTORY ENTRIES:",entries);
+console.log("HISTORY LINES:",lines);
+console.log("HISTORY CATEGORIES:",incomeExpenseCategories);
 const history=[];
+
+   
 
 entries.forEach(entry=>{
 const entryLines=(lines||[]).filter(
