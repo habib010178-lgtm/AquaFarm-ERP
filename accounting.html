@@ -114,7 +114,110 @@ input,select{font-size:15px}
     margin:12mm;
   }
 }
-  
+
+
+/* COMPACT ACCOUNTING LAYOUT */
+
+body{
+  padding:14px;
+  font-size:14px;
+}
+
+.container{
+  max-width:1250px;
+}
+
+.header{
+  margin-bottom:14px;
+}
+
+.header h2{
+  font-size:22px;
+}
+
+.cards{
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:10px;
+  margin-bottom:14px;
+}
+
+.card{
+  padding:12px;
+}
+
+.card small{
+  font-size:13px;
+}
+
+.amount{
+  font-size:21px;
+  margin-top:6px;
+}
+
+.tabs{
+  gap:6px;
+  margin:12px 0;
+}
+
+.tabs button{
+  padding:8px 11px;
+  font-size:13px;
+}
+
+.panel{
+  padding:13px;
+  margin-bottom:12px;
+}
+
+.panel h3{
+  font-size:19px;
+  margin-bottom:12px;
+}
+
+.table-wrap{
+  overflow-x:auto;
+}
+
+table{
+  width:100%;
+  min-width:0;
+  border-collapse:collapse;
+  table-layout:auto;
+}
+
+th,td{
+  padding:8px 9px;
+  font-size:14px;
+  white-space:normal;
+  line-height:1.35;
+}
+
+.filters{
+  gap:7px;
+  margin-bottom:10px;
+}
+
+input,select{
+  padding:7px 9px;
+  font-size:13px;
+}
+
+button{
+  padding:8px 11px;
+  font-size:13px;
+}
+
+.status{
+  padding:3px 6px;
+  font-size:11px;
+}
+
+@media(max-width:600px){
+  body{padding:9px}
+  .panel{padding:9px}
+  th,td{font-size:12px;padding:7px 6px}
+  .amount{font-size:18px}
+}  
 </style>
 </head>
 
