@@ -562,57 +562,9 @@ voucherNo:entry.voucher_no||"-"
 
 updateIncomeExpenseSummary(history);
 
-tbody.innerHTML="";
+incomeExpenseHistoryData=history;
 
-if(!history.length){
-
-tbody.innerHTML=`
-<tr>
-<td colspan="7" style="text-align:center">
-No Income or Expense records found.
-</td>
-</tr>
-`;
-
-return;
-
-}
-
-history.forEach(item=>{
-
-const tr=document.createElement("tr");
-
-const values=[
-item.date,
-item.type==="income"?"Income":"Expense",
-item.category,
-item.description,
-"৳ "+item.amount.toFixed(2),
-item.status.toUpperCase()
-];
-
-values.forEach((value,index)=>{
-
-const td=document.createElement("td");
-td.textContent=value;
-
-if(index===5){
-
-td.classList.add("history-status");
-
-if(item.status==="draft"){
-td.classList.add("status-draft");
-}
-
-if(item.status==="posted"){
-td.classList.add("status-posted");
-}
-
-}
-
-tr.appendChild(td);
-
-});
+renderIncomeExpenseHistory();
 
 const actionTd=document.createElement("td");
 
