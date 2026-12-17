@@ -469,6 +469,182 @@ tbody.appendChild(tr);
 });
 }
 
+
+/* MONTHLY INCOME / EXPENSE REPORT */
+
+let currentMonthlyReportType = "";
+
+function renderMonthlyIncomeExpenseReport(type){
+
+try{
+
+if(!currentFarm)throw new Error("Farm is not initialized.");
+
+currentMonthlyReportType=type;
+
+const year=Number(document.getElementById("reportYear").value);
+
+if(!Number.isInteger(year)||year<2000||year>2100){
+throw new Error("Please select a valid year.");
+}
+
+const panel=document.getElementById("monthlyReportPanel");
+const title=document.getElementById("monthlyReportTitle");
+const table=document.getElementById("monthlyReportTable");
+const thead=table.querySelector("thead");
+const tbody=table.querySelector("tbody");
+
+title.textContent=type==="income"?"Monthly Income Report":"Monthly Expense Report";
+
+const months=[
+"January","February","March","April","May","June",
+"July","August","September","October","November","December"
+];
+
+const categories=incomeExpenseCategories.filter(account=>
+String(account.account_type).toLowerCase()===type
+);
+
+thead.innerHTML="";
+tbody.innerHTML="";
+
+table.style.minWidth="1450px";
+
+const header=document.createElement("tr");
+
+["Account Head",...months,"Total"].forEach(name=>{
+const th=document.createElement("th");
+th.textContent=name;
+header.appendChild(th);
+});
+
+thead.appendChild(header);
+
+const grandTotals=Array(12).fill(0);
+let grandTotal=0;
+
+categories.forEach(account=>{
+
+const categoryName=account.account_code+" - "+account.account_name;
+
+const monthlyTotals=Array(12).fill(0);
+
+incomeExpenseHistoryData.forEach(item=>{
+
+if(item.type!==type)return;
+if(normalizeStatus(item.status)!=="posted")return;
+if(String(item.date||"").slice(0,4)!==String(year))return;
+if(item.category!==categoryName)return;
+
+const month=Number(String(item.date).slice(5,7))-1;
+
+if(month>=0&&month<12){
+monthlyTotals[month]+=Number(item.amount||0);
+}
+
+});
+
+const row=document.createElement("tr");
+
+const nameCell=document.createElement("td");
+nameCell.textContent=categoryName;
+row.appendChild(nameCell);
+
+let rowTotal=0;
+
+monthlyTotals.forEach((amount,index)=>{
+
+const cell=document.createElement("td");
+cell.textContent="৳ "+amount.toFixed(2);
+cell.style.textAlign="right";
+row.appendChild(cell);
+
+rowTotal+=amount;
+grandTotals[index]+=amount;
+
+});
+
+const totalCell=document.createElement("td");
+totalCell.textContent="৳ "+rowTotal.toFixed(2);
+totalCell.style.textAlign="right";
+totalCell.style.fontWeight="bold";
+row.appendChild(totalCell);
+
+grandTotal+=rowTotal;
+
+tbody.appendChild(row);
+
+});
+
+const totalRow=document.createElement("tr");
+totalRow.style.fontWeight="bold";
+totalRow.style.background="#e8f3ed";
+
+const totalLabel=document.createElement("td");
+totalLabel.textContent="GRAND TOTAL";
+totalRow.appendChild(totalLabel);
+
+grandTotals.forEach(amount=>{
+
+const cell=document.createElement("td");
+cell.textContent="৳ "+amount.toFixed(2);
+cell.style.textAlign="right";
+totalRow.appendChild(cell);
+
+});
+
+const finalCell=document.createElement("td");
+finalCell.textContent="৳ "+grandTotal.toFixed(2);
+finalCell.style.textAlign="right";
+totalRow.appendChild(finalCell);
+
+tbody.appendChild(totalRow);
+
+if(!categories.length){
+const row=document.createElement("tr");
+const cell=document.createElement("td");
+cell.colSpan=14;
+cell.textContent="No active account heads found.";
+row.appendChild(cell);
+tbody.insertBefore(row,totalRow);
+}
+
+panel.style.display="block";
+panel.scrollIntoView({behavior:"smooth",block:"start"});
+
+}catch(error){
+
+console.error("Monthly Report Error:",error);
+alert("Report Error: "+error.message);
+
+}
+
+}
+
+/* REPORT BUTTON EVENTS */
+
+document.getElementById("incomeReportBtn").addEventListener("click",()=>{
+renderMonthlyIncomeExpenseReport("income");
+});
+
+document.getElementById("expenseReportBtn").addEventListener("click",()=>{
+renderMonthlyIncomeExpenseReport("expense");
+});
+
+document.getElementById("closeMonthlyReport").addEventListener("click",()=>{
+document.getElementById("monthlyReportPanel").style.display="none";
+});
+
+document.getElementById("reportYear").value=new Date().getFullYear();
+
+document.getElementById("reportYear").addEventListener("change",()=>{
+if(currentMonthlyReportType){
+renderMonthlyIncomeExpenseReport(currentMonthlyReportType);
+}
+});
+
+
+  
 /* FILTER EVENTS */
 
 ["filterFromDate","filterToDate","filterType","filterStatus"].forEach(id=>{
