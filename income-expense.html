@@ -64,6 +64,42 @@ th{background:#f2f6f4}
 <div class="card"><h3>Net Balance</h3><div class="amount balance" id="netBalance">৳ 0.00</div></div>
 </div>
 
+
+<!-- MONTHLY REPORT BUTTONS -->
+<div class="panel">
+<h3>Monthly Income & Expense Reports</h3>
+<button type="button" id="incomeReportBtn" class="save-btn" style="margin:5px;background:#16834b">
+Income Report
+</button>
+<button type="button" id="expenseReportBtn" class="save-btn" style="margin:5px;background:#d84343">
+Expense Report
+</button>
+</div>
+
+<!-- REPORT DISPLAY -->
+<div class="panel" id="monthlyReportPanel" style="display:none">
+<div class="topbar">
+<h3 id="monthlyReportTitle">Monthly Report</h3>
+<button type="button" id="closeMonthlyReport" class="back-btn" style="border:none;cursor:pointer">
+Close Report
+</button>
+</div>
+
+<div style="max-width:220px;margin-bottom:15px">
+<label for="reportYear">Select Year</label>
+<input type="number" id="reportYear" min="2000" max="2100">
+</div>
+
+<div class="table-wrap">
+<table id="monthlyReportTable">
+<thead></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+
+
+  
 <div class="panel">
 <h3>New Income / Expense Entry</h3>
 <div class="notice">নতুন এন্ট্রি প্রথমে Draft হিসেবে থাকবে। যাচাইয়ের পর Accounting-এ Post করা হবে।</div>
