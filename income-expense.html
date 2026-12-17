@@ -286,5 +286,94 @@
   </div>
 
 </div>
+
+  
+<script>
+/* ================= SUPABASE & FARM CONTEXT ================= */
+
+const SUPABASE_URL="https://qjutiprfupdgyvblzvlc.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_1l7snNDxYv9llPiiaSPEuw_pRerlZv1";
+const BUCKET_NAME="aquafarm-vouchers";
+
+const supabaseClient=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_ANON_KEY
+);
+
+let currentFarm=null;
+let farmList=[];
+let currentUserId=null;
+let currentFarmRole=null;
+
+/* ================= INITIALIZATION ================= */
+
+async function initializeIncomeExpense(){
+
+ try{
+
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+
+  if(!data.session){
+   window.location.replace("index.html");
+   return;
+  }
+
+  currentUserId=data.session.user.id;
+
+  const {data:memberships,error:memberError}=await supabaseClient
+   .from("farm_members")
+   .select("farm_id,role")
+   .eq("user_id",currentUserId)
+   .eq("status","active");
+
+  if(memberError)throw memberError;
+
+  const farmIds=(memberships||[]).map(x=>x.farm_id);
+
+  if(!farmIds.length){
+   throw new Error("No active farm membership found.");
+  }
+
+  const {data:farms,error:farmError}=await supabaseClient
+   .from("farms")
+   .select("id,farm_code,farm_name,status")
+   .in("id",farmIds)
+   .eq("status","active")
+   .order("created_at",{ascending:true});
+
+  if(farmError)throw farmError;
+
+  farmList=farms||[];
+
+  if(!farmList.length){
+   throw new Error("No active farm found.");
+  }
+
+  const sel=document.getElementById("farmSelect");
+
+  sel.innerHTML=farmList.map(f=>
+   `<option value="${f.id}">${f.farm_name}</option>`
+  ).join("");
+
+  currentFarm=farmList[0];
+
+  currentFarmRole=(
+   memberships.find(m=>m.farm_id===currentFarm.id)?.role||""
+  ).toLowerCase();
+
+ }catch(e){
+
+  console.error(e);
+  alert("Initialization failed: "+e.message);
+
+ }
+
+}
+
+document.addEventListener("DOMContentLoaded",initializeIncomeExpense);
+</script>
+</body>
+
 </body>
 </html>
