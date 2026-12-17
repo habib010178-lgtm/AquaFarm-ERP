@@ -410,7 +410,20 @@ deleteBtn.addEventListener("click",()=>deleteIncomeExpenseDraft(item.id));
 actionTd.appendChild(editBtn);
 actionTd.appendChild(deleteBtn);
 }else{
-actionTd.textContent="View Only";
+
+const viewBtn=document.createElement("button");
+viewBtn.type="button";
+viewBtn.textContent="View";
+viewBtn.className="action-btn";
+
+viewBtn.addEventListener("click",()=>{
+alert("View button clicked!");
+viewIncomeExpenseVoucher(item.id);
+});
+
+  
+actionTd.appendChild(viewBtn);
+
 }
 tr.appendChild(actionTd);
 tbody.appendChild(tr);
@@ -763,7 +776,64 @@ alert("Posting Failed: "+error.message);
 }
 
 }
+/* VIEW POSTED INCOME / EXPENSE VOUCHER */
 
+async function viewIncomeExpenseVoucher(entryId){
+
+try{
+
+const {data:entry,error:entryError}=await supabaseClient
+.from("journal_entries")
+.select("id,voucher_no,voucher_date,voucher_type,description,status")
+.eq("id",entryId)
+.eq("farm_id",currentFarm.id)
+.single();
+
+if(entryError)throw entryError;
+
+const {data:lines,error:linesError}=await supabaseClient
+.from("journal_entry_lines")
+.select("debit,credit,description,account_id,chart_of_accounts(account_code,account_name)")
+.eq("journal_entry_id",entryId);
+
+if(linesError)throw linesError;
+
+let details="Voucher: "+entry.voucher_no+"\n";
+details+="Date: "+entry.voucher_date+"\n";
+details+="Type: "+(entry.voucher_type==="receipt"?"Income":"Expense")+"\n";
+details+="Description: "+(entry.description||"")+"\n";
+details+="Status: "+entry.status+"\n\n";
+
+let totalDebit=0;
+let totalCredit=0;
+
+lines.forEach(line=>{
+
+const account=line.chart_of_accounts?.account_name||"Account";
+
+details+=account+
+" | Debit: ৳"+Number(line.debit||0).toFixed(2)+
+" | Credit: ৳"+Number(line.credit||0).toFixed(2)+"\n";
+
+totalDebit+=Number(line.debit||0);
+totalCredit+=Number(line.credit||0);
+
+});
+
+details+="\nTotal Debit: ৳"+totalDebit.toFixed(2);
+details+="\nTotal Credit: ৳"+totalCredit.toFixed(2);
+
+alert(details);
+
+}catch(error){
+
+console.error("View Voucher Error:",error);
+alert("Unable to view voucher: "+error.message);
+
+}
+
+}
+  
   
 /* EDIT DRAFT */
 
