@@ -388,6 +388,14 @@ tr.appendChild(td);
 
 const actionTd=document.createElement("td");
 if(normalizeStatus(item.status)==="draft"&&["admin","accountant"].includes(currentFarmRole)){
+const postBtn=document.createElement("button");
+postBtn.type="button";
+postBtn.textContent="Post Voucher";
+postBtn.className="action-btn";
+postBtn.style.background="#16834b";
+postBtn.addEventListener("click",()=>postIncomeExpenseVoucher(item.id));
+actionTd.appendChild(postBtn);
+  
 const editBtn=document.createElement("button");
 editBtn.type="button";
 editBtn.textContent="Edit";
@@ -695,6 +703,68 @@ btn.textContent=editingEntryId?"Update Draft":"Save Draft";
 }
 }
 
+/* POST INCOME / EXPENSE VOUCHER */
+
+async function postIncomeExpenseVoucher(entryId){
+
+try{
+
+if(!currentFarm)throw new Error("Farm is not initialized.");
+
+if(!["admin","accountant"].includes(currentFarmRole)){
+throw new Error("Only Admin or Accountant can post vouchers.");
+}
+
+const {data:entry,error:entryError}=await supabaseClient
+.from("journal_entries")
+.select("id,voucher_no,status,voucher_type,source_module")
+.eq("id",entryId)
+.eq("farm_id",currentFarm.id)
+.maybeSingle();
+
+if(entryError)throw entryError;
+if(!entry)throw new Error("Voucher not found.");
+
+if(normalizeStatus(entry.status)!=="draft"){
+throw new Error("Only Draft vouchers can be posted.");
+}
+
+if(!["receipt","payment"].includes(entry.voucher_type)||entry.source_module!==null){
+throw new Error("Only manual Income / Expense vouchers can be posted here.");
+}
+
+const confirmed=confirm(
+"Are you sure you want to POST Voucher "+entry.voucher_no+
+"?\n\nAfter posting, this voucher cannot be edited or deleted."
+);
+
+if(!confirmed)return;
+
+const {data,error}=await supabaseClient.rpc(
+"post_journal_entry",
+{p_entry_id:entryId}
+);
+
+if(error)throw error;
+
+if(!data||data.success!==true){
+throw new Error(data?.message||"Voucher posting failed.");
+}
+
+alert("Voucher posted successfully: "+entry.voucher_no);
+
+await loadIncomeExpenseHistory();
+
+}catch(error){
+
+console.error("Post Voucher Error:",error);
+alert("Posting Failed: "+error.message);
+
+}
+
+}
+
+  
 /* EDIT DRAFT */
 
 async function editIncomeExpenseDraft(entryId){
