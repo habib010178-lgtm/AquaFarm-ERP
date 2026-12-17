@@ -36,6 +36,9 @@ th,td{padding:12px;border-bottom:1px solid #e5e9ec;text-align:left}
 th{background:#f2f6f4}
 .notice{padding:12px;background:#fff8e1;border-left:4px solid #e0a000;border-radius:5px;margin-bottom:18px;font-size:14px}
 .status-message{margin-top:12px;font-size:14px;color:#455a64}
+.history-status{font-weight:600}
+.status-draft{color:#b7791f}
+.status-posted{color:#16834b}
 @media(max-width:600px){body{padding:12px}.card,.panel{padding:15px}}
 </style>
 </head>
@@ -136,6 +139,7 @@ Save Draft
 
 <div class="panel">
 <h3>Income & Expense History</h3>
+
 <div class="table-wrap">
 <table>
 <thead>
@@ -149,11 +153,15 @@ Save Draft
 <th>Action</th>
 </tr>
 </thead>
-<tbody>
+
+<tbody id="incomeExpenseHistory">
 <tr>
-<td colspan="7" style="text-align:center">History loading not enabled yet.</td>
+<td colspan="7" style="text-align:center">
+Loading history...
+</td>
 </tr>
 </tbody>
+
 </table>
 </div>
 </div>
@@ -202,11 +210,8 @@ return;
 categories.forEach(account=>{
 
 const option=document.createElement("option");
-
 option.value=account.id;
-
-option.textContent=
-account.account_code+" - "+account.account_name;
+option.textContent=account.account_code+" - "+account.account_name;
 
 categorySelect.appendChild(option);
 
@@ -235,7 +240,6 @@ if(error)throw error;
 (data||[]).forEach(account=>{
 
 const option=document.createElement("option");
-
 option.value=account.account_id;
 option.textContent=account.account_name;
 
@@ -247,6 +251,200 @@ if(!data || !data.length){
 
 accountSelect.innerHTML=
 '<option value="">No active Cash/Bank account found</option>';
+
+}
+
+}
+
+
+/* ================= INCOME & EXPENSE HISTORY ================= */
+
+async function loadIncomeExpenseHistory(){
+
+const tbody=document.getElementById("incomeExpenseHistory");
+
+try{
+
+tbody.innerHTML=`
+<tr>
+<td colspan="7" style="text-align:center">
+Loading history...
+</td>
+</tr>
+`;
+
+if(!currentFarm){
+
+throw new Error("Farm is not initialized.");
+
+}
+
+/* LOAD INCOME / EXPENSE VOUCHERS ONLY */
+
+const {data:entries,error:entryError}=await supabaseClient
+.from("journal_entries")
+.select(`
+id,
+voucher_no,
+voucher_date,
+voucher_type,
+description,
+status,
+source_module
+`)
+.eq("farm_id",currentFarm.id)
+.in("voucher_type",["receipt","payment"])
+.is("source_module",null)
+.order("voucher_date",{ascending:false});
+
+if(entryError)throw entryError;
+
+if(!entries || !entries.length){
+
+tbody.innerHTML=`
+<tr>
+<td colspan="7" style="text-align:center">
+No Income or Expense records found.
+</td>
+</tr>
+`;
+
+return;
+
+}
+
+/* LOAD VOUCHER LINES */
+
+const entryIds=entries.map(entry=>entry.id);
+
+const {data:lines,error:lineError}=await supabaseClient
+.from("journal_entry_lines")
+.select("journal_entry_id,account_id,debit,credit")
+.in("journal_entry_id",entryIds);
+
+if(lineError)throw lineError;
+
+/* MATCH CATEGORY ACCOUNT */
+
+const categoryMap=new Map(
+incomeExpenseCategories.map(account=>[
+account.id,
+account
+])
+);
+
+const history=[];
+
+entries.forEach(entry=>{
+
+const entryLines=(lines||[]).filter(
+line=>line.journal_entry_id===entry.id
+);
+
+const categoryLine=entryLines.find(
+line=>categoryMap.has(line.account_id)
+);
+
+if(!categoryLine)return;
+
+const category=categoryMap.get(categoryLine.account_id);
+
+const amount=Number(categoryLine.debit||0)+
+Number(categoryLine.credit||0);
+
+if(!Number.isFinite(amount))return;
+
+history.push({
+
+date:entry.voucher_date,
+type:category.account_type,
+category:category.account_code+" - "+category.account_name,
+description:entry.description||"-",
+amount:amount,
+status:entry.status||"draft",
+voucherNo:entry.voucher_no||"-"
+
+});
+
+});
+
+/* DISPLAY HISTORY */
+
+tbody.innerHTML="";
+
+if(!history.length){
+
+tbody.innerHTML=`
+<tr>
+<td colspan="7" style="text-align:center">
+No Income or Expense records found.
+</td>
+</tr>
+`;
+
+return;
+
+}
+
+history.forEach(item=>{
+
+const tr=document.createElement("tr");
+
+const values=[
+
+item.date,
+item.type==="income"?"Income":"Expense",
+item.category,
+item.description,
+"৳ "+item.amount.toFixed(2),
+item.status.toUpperCase(),
+"View Only"
+
+];
+
+values.forEach((value,index)=>{
+
+const td=document.createElement("td");
+
+td.textContent=value;
+
+if(index===5){
+
+td.classList.add("history-status");
+
+if(item.status==="draft"){
+td.classList.add("status-draft");
+}
+
+if(item.status==="posted"){
+td.classList.add("status-posted");
+}
+
+}
+
+tr.appendChild(td);
+
+});
+
+tbody.appendChild(tr);
+
+});
+
+}catch(error){
+
+console.error("Income Expense History Error:",error);
+
+tbody.innerHTML="";
+
+const tr=document.createElement("tr");
+const td=document.createElement("td");
+
+td.colSpan=7;
+td.style.textAlign="center";
+td.textContent="History loading failed: "+error.message;
+
+tr.appendChild(td);
+tbody.appendChild(tr);
 
 }
 
@@ -316,7 +514,7 @@ currentFarmRole=(
 ).toLowerCase();
 
 
-/* LOAD INCOME AND EXPENSE CATEGORIES */
+/* LOAD CATEGORIES */
 
 const {data:categories,error:categoryError}=await supabaseClient
 .from("chart_of_accounts")
@@ -347,6 +545,11 @@ String(now.getDate()).padStart(2,"0")
 ].join("-");
 
 document.getElementById("entryDate").value=localDate;
+
+
+/* LOAD HISTORY */
+
+await loadIncomeExpenseHistory();
 
 statusMessage.textContent=
 "Connected successfully. Farm: "+currentFarm.farm_name;
@@ -385,36 +588,19 @@ throw new Error("Farm is not initialized.");
 
 }
 
-
-/* CHECK USER ROLE */
-
 if(!["admin","accountant"].includes(currentFarmRole)){
 
-throw new Error(
-"Only Admin or Accountant can create vouchers."
-);
+throw new Error("Only Admin or Accountant can create vouchers.");
 
 }
 
-
-/* READ FORM VALUES */
-
 const entryType=document.getElementById("entryType").value;
-
 const entryDate=document.getElementById("entryDate").value;
-
 const categoryId=document.getElementById("entryCategory").value;
-
 const amountText=document.getElementById("entryAmount").value.trim();
-
 const paymentAccountId=document.getElementById("paymentAccount").value;
-
 const reference=document.getElementById("reference").value.trim();
-
 const description=document.getElementById("description").value.trim();
-
-
-/* VALIDATE TRANSACTION TYPE */
 
 if(!["income","expense"].includes(entryType)){
 
@@ -422,17 +608,11 @@ throw new Error("Please select Income or Expense.");
 
 }
 
-
-/* VALIDATE REQUIRED FIELDS */
-
 if(!entryDate || !categoryId || !paymentAccountId || !description){
 
 throw new Error("Please complete all required fields.");
 
 }
-
-
-/* VALIDATE AMOUNT */
 
 const amount=Number(amountText);
 
@@ -446,9 +626,6 @@ throw new Error("Please enter a valid amount.");
 
 }
 
-
-/* VALIDATE CATEGORY */
-
 const selectedCategory=incomeExpenseCategories.find(
 account=>account.id===categoryId
 );
@@ -459,9 +636,6 @@ throw new Error("Invalid transaction category.");
 
 }
 
-
-/* VALIDATE CASH / BANK ACCOUNT */
-
 const paymentAccountOption=document.getElementById("paymentAccount")
 .selectedOptions[0];
 
@@ -471,25 +645,13 @@ throw new Error("Please select a Cash / Bank Account.");
 
 }
 
-
-/* ADD REFERENCE TO DESCRIPTION */
-
 const finalDescription=reference
 ? description+"\nReference: "+reference
 : description;
 
-
-/* PREPARE ACCOUNTING LINES */
-
 let lines=[];
 
 if(entryType==="income"){
-
-/*
-INCOME:
-Debit Cash / Bank
-Credit Income Account
-*/
 
 lines=[
 
@@ -511,12 +673,6 @@ credit:amount
 
 }else{
 
-/*
-EXPENSE:
-Debit Expense Account
-Credit Cash / Bank
-*/
-
 lines=[
 
 {
@@ -537,16 +693,10 @@ credit:amount
 
 }
 
-
-/* DISABLE BUTTON WHILE SAVING */
-
 btn.disabled=true;
 btn.textContent="Saving Draft...";
 
 status.textContent="Creating draft voucher...";
-
-
-/* CREATE DRAFT VOUCHER */
 
 const {data,error}=await supabaseClient.rpc(
 "create_journal_voucher",
@@ -561,9 +711,6 @@ p_lines:lines
 
 if(error)throw error;
 
-
-/* CHECK SERVER RESPONSE */
-
 if(!data || data.success!==true){
 
 throw new Error(
@@ -571,9 +718,6 @@ data?.message || "Draft voucher creation failed."
 );
 
 }
-
-
-/* SUCCESS */
 
 status.textContent=
 "Draft saved successfully. Voucher No: "+
@@ -584,15 +728,16 @@ alert(
 (data.voucher_no||"Created")
 );
 
-
-/* RESET FORM */
-
 document.getElementById("incomeExpenseForm").reset();
 
 document.getElementById("entryCategory").innerHTML=
 '<option value="">Select Category</option>';
 
 document.getElementById("entryDate").value=entryDate;
+
+/* REFRESH HISTORY AFTER SAVE */
+
+await loadIncomeExpenseHistory();
 
 }catch(error){
 
