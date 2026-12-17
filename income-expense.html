@@ -611,193 +611,153 @@ alert("Initialization failed: "+e.message);
 
 }
 
+/* ================= EDIT DRAFT VOUCHER ================= */
 
-/* ================= SAVE DRAFT VOUCHER ================= */
+async function editIncomeExpenseDraft(entryId){
 
-async function saveIncomeExpenseDraft(event){
-
-event.preventDefault();
-
-const btn=document.getElementById("saveDraftBtn");
 const status=document.getElementById("statusMessage");
 
 try{
 
 if(!currentFarm){
-
 throw new Error("Farm is not initialized.");
-
 }
 
 if(!["admin","accountant"].includes(currentFarmRole)){
-
-throw new Error("Only Admin or Accountant can create vouchers.");
-
+throw new Error("Permission denied.");
 }
 
-const entryType=document.getElementById("entryType").value;
-const entryDate=document.getElementById("entryDate").value;
-const categoryId=document.getElementById("entryCategory").value;
-const amountText=document.getElementById("entryAmount").value.trim();
-const paymentAccountId=document.getElementById("paymentAccount").value;
-const reference=document.getElementById("reference").value.trim();
-const description=document.getElementById("description").value.trim();
+/* GET VOUCHER */
 
-if(!["income","expense"].includes(entryType)){
+const {data:entry,error:entryError}=await supabaseClient
+.from("journal_entries")
+.select("id,voucher_no,voucher_date,voucher_type,description,status,source_module")
+.eq("id",entryId)
+.eq("farm_id",currentFarm.id)
+.maybeSingle();
 
-throw new Error("Please select Income or Expense.");
+if(entryError)throw entryError;
 
+if(!entry){
+throw new Error("Voucher not found.");
 }
-
-if(!entryDate || !categoryId || !paymentAccountId || !description){
-
-throw new Error("Please complete all required fields.");
-
-}
-
-const amount=Number(amountText);
 
 if(
-!/^\d+(\.\d{1,2})?$/.test(amountText) ||
-!Number.isFinite(amount) ||
-amount<=0
+entry.status!=="draft" ||
+!["receipt","payment"].includes(entry.voucher_type) ||
+entry.source_module!==null
 ){
-
-throw new Error("Please enter a valid amount.");
-
+throw new Error("Only manual draft vouchers can be edited.");
 }
 
-const selectedCategory=incomeExpenseCategories.find(
-account=>account.id===categoryId
+/* GET VOUCHER LINES */
+
+const {data:lines,error:linesError}=await supabaseClient
+.from("journal_entry_lines")
+.select("account_id,debit,credit,description")
+.eq("farm_id",currentFarm.id)
+.eq("journal_entry_id",entryId);
+
+if(linesError)throw linesError;
+
+if(!lines || lines.length!==2){
+throw new Error("Voucher lines could not be loaded.");
+}
+
+/* SET INCOME / EXPENSE TYPE */
+
+const entryType=entry.voucher_type==="receipt"
+?"income"
+:"expense";
+
+document.getElementById("entryType").value=entryType;
+
+await loadIncomeExpenseCategories();
+
+/* IDENTIFY CATEGORY AND CASH ACCOUNT */
+
+const categoryLine=lines.find(line=>
+incomeExpenseCategories.some(account=>
+account.id===line.account_id
+)
 );
 
-if(!selectedCategory || selectedCategory.account_type!==entryType){
-
-throw new Error("Invalid transaction category.");
-
+if(!categoryLine){
+throw new Error("Income / Expense category not found.");
 }
 
-const paymentAccountOption=document.getElementById("paymentAccount")
-.selectedOptions[0];
+const cashLine=lines.find(line=>
+line.account_id!==categoryLine.account_id
+);
 
-if(!paymentAccountOption || !paymentAccountOption.value){
-
-throw new Error("Please select a Cash / Bank Account.");
-
+if(!cashLine){
+throw new Error("Cash / Bank account not found.");
 }
 
-const finalDescription=reference
-? description+"\nReference: "+reference
-: description;
+/* FILL FORM */
 
-let lines=[];
+document.getElementById("entryDate").value=entry.voucher_date;
 
-if(entryType==="income"){
+document.getElementById("entryCategory").value=
+categoryLine.account_id;
 
-lines=[
+document.getElementById("paymentAccount").value=
+cashLine.account_id;
 
-{
-account_id:paymentAccountId,
-description:finalDescription,
-debit:amount,
-credit:0
-},
+document.getElementById("entryAmount").value=
+Number(categoryLine.debit)+Number(categoryLine.credit);
 
-{
-account_id:categoryId,
-description:finalDescription,
-debit:0,
-credit:amount
-}
+/* RESTORE DESCRIPTION AND REFERENCE */
 
-];
+const fullDescription=entry.description || "";
+const marker="\nReference: ";
+const refIndex=fullDescription.lastIndexOf(marker);
+
+if(refIndex>=0){
+
+document.getElementById("description").value=
+fullDescription.slice(0,refIndex);
+
+document.getElementById("reference").value=
+fullDescription.slice(refIndex+marker.length);
 
 }else{
 
-lines=[
+document.getElementById("description").value=
+fullDescription;
 
-{
-account_id:categoryId,
-description:finalDescription,
-debit:amount,
-credit:0
-},
-
-{
-account_id:paymentAccountId,
-description:finalDescription,
-debit:0,
-credit:amount
-}
-
-];
+document.getElementById("reference").value="";
 
 }
 
-btn.disabled=true;
-btn.textContent="Saving Draft...";
+/* ENABLE EDIT MODE */
 
-status.textContent="Creating draft voucher...";
+editingEntryId=entry.id;
 
-const {data,error}=await supabaseClient.rpc(
-"create_journal_voucher",
-{
-p_farm_id:currentFarm.id,
-p_voucher_date:entryDate,
-p_voucher_type:entryType==="income"?"receipt":"payment",
-p_description:finalDescription,
-p_lines:lines
-}
-);
-
-if(error)throw error;
-
-if(!data || data.success!==true){
-
-throw new Error(
-data?.message || "Draft voucher creation failed."
-);
-
-}
+document.getElementById("saveDraftBtn").textContent=
+"Update Draft";
 
 status.textContent=
-"Draft saved successfully. Voucher No: "+
-(data.voucher_no||"Created");
+"Editing Draft Voucher: "+entry.voucher_no;
 
-alert(
-"Draft saved successfully!\nVoucher No: "+
-(data.voucher_no||"Created")
-);
-
-document.getElementById("incomeExpenseForm").reset();
-
-document.getElementById("entryCategory").innerHTML=
-'<option value="">Select Category</option>';
-
-document.getElementById("entryDate").value=entryDate;
-
-/* REFRESH HISTORY AFTER SAVE */
-
-await loadIncomeExpenseHistory();
+document.getElementById("incomeExpenseForm").scrollIntoView({
+behavior:"smooth",
+block:"start"
+});
 
 }catch(error){
 
-console.error("Save Draft Error:",error);
+console.error("Edit Draft Error:",error);
 
-status.textContent="Save failed: "+error.message;
+status.textContent="Edit failed: "+error.message;
 
-alert("Save Draft Failed: "+error.message);
-
-}finally{
-
-btn.disabled=false;
-btn.textContent="Save Draft";
+alert("Edit Draft Failed: "+error.message);
 
 }
 
 }
 
-
+  
 /* ================= EVENT LISTENERS ================= */
 
 document.getElementById("entryType").addEventListener(
