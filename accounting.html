@@ -26,7 +26,12 @@ button:hover{opacity:.9}
 .panel h3{margin-top:0}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{padding:11px;border-bottom:1px solid #e6eaf0;text-align:left;font-size:13px}
+th,td{
+  padding:13px;
+  border-bottom:1px solid #e6eaf0;
+  text-align:left;
+  font-size:16px;
+}
 th{background:#f0f4f7}
 .right{text-align:right}
 .status{padding:4px 8px;border-radius:12px;background:#edf1f5;font-size:12px}
@@ -39,6 +44,77 @@ input,select{padding:9px;border:1px solid #ccd5dd;border-radius:6px}
 .success{background:#e8f5e9;color:#1b5e20}
 .empty{text-align:center;padding:25px;color:#78909c}
 @media(max-width:600px){body{padding:12px}.panel{padding:12px}.amount{font-size:19px}}
+
+body{font-size:16px}
+.header h2{font-size:26px}
+.panel h3{font-size:22px}
+.card small{font-size:15px}
+.amount{font-size:26px}
+button{font-size:15px}
+input,select{font-size:15px}
+
+@media(max-width:600px){
+  th,td{font-size:14px;padding:10px}
+  .amount{font-size:21px}
+}  
+
+@media print{
+  body{
+    background:white;
+    padding:0;
+    color:black;
+    font-size:12pt;
+  }
+
+  .container{max-width:100%}
+
+  .header button,
+  .tabs,
+  .filters,
+  #accountSearch,
+  #message{
+    display:none !important;
+  }
+
+  .cards{display:none !important}
+
+  .section{display:none !important}
+  .section.active{display:block !important}
+
+  .panel{
+    box-shadow:none;
+    border:0;
+    padding:0;
+    margin:0;
+  }
+
+  table{
+    width:100%;
+    min-width:0;
+    border-collapse:collapse;
+  }
+
+  th,td{
+    font-size:12pt;
+    padding:9px;
+    color:black;
+    border:1px solid #999;
+  }
+
+  th{background:#eee !important}
+
+  h2,h3{color:black}
+
+  tr{
+    page-break-inside:avoid;
+  }
+
+  @page{
+    size:A4 landscape;
+    margin:12mm;
+  }
+}
+  
 </style>
 </head>
 
@@ -50,6 +126,8 @@ input,select{padding:9px;border:1px solid #ccd5dd;border-radius:6px}
     <h2>📚 Accounting Dashboard</h2>
     <small id="farmName">Loading farm...</small>
   </div>
+
+  <button onclick="window.print()">🖨 Print</button>
   <button onclick="location.href='dashboard.html'">← Dashboard</button>
 </div>
 
