@@ -327,6 +327,134 @@ accountSelect.innerHTML=
 }
 
 
+
+let incomeExpenseHistoryData = [];
+
+function renderIncomeExpenseHistory(){
+
+const tbody=document.getElementById("incomeExpenseHistory");
+
+const fromDate=document.getElementById("filterFromDate").value;
+const toDate=document.getElementById("filterToDate").value;
+const type=document.getElementById("filterType").value;
+const status=document.getElementById("filterStatus").value;
+
+const filtered=incomeExpenseHistoryData.filter(item=>{
+
+if(fromDate && item.date<fromDate)return false;
+if(toDate && item.date>toDate)return false;
+if(type!=="all" && item.type!==type)return false;
+if(status!=="all" && item.status!==status)return false;
+
+return true;
+
+});
+
+tbody.innerHTML="";
+
+if(!filtered.length){
+
+tbody.innerHTML=`
+<tr>
+<td colspan="7" style="text-align:center">
+No matching records found.
+</td>
+</tr>
+`;
+
+return;
+
+}
+
+filtered.forEach(item=>{
+
+const tr=document.createElement("tr");
+
+const values=[
+item.date,
+item.type==="income"?"Income":"Expense",
+item.category,
+item.description,
+"৳ "+item.amount.toFixed(2),
+item.status.toUpperCase()
+];
+
+values.forEach((value,index)=>{
+
+const td=document.createElement("td");
+td.textContent=value;
+
+if(index===5){
+
+td.classList.add("history-status");
+
+if(item.status==="draft")td.classList.add("status-draft");
+if(item.status==="posted")td.classList.add("status-posted");
+
+}
+
+tr.appendChild(td);
+
+});
+
+const actionTd=document.createElement("td");
+
+if(
+item.status==="draft" &&
+["admin","accountant"].includes(currentFarmRole)
+){
+
+const editBtn=document.createElement("button");
+editBtn.type="button";
+editBtn.textContent="Edit";
+editBtn.className="action-btn edit-btn";
+editBtn.addEventListener("click",()=>{
+editIncomeExpenseDraft(item.id);
+});
+
+const deleteBtn=document.createElement("button");
+deleteBtn.type="button";
+deleteBtn.textContent="Delete";
+deleteBtn.className="action-btn delete-btn";
+deleteBtn.addEventListener("click",()=>{
+deleteIncomeExpenseDraft(item.id);
+});
+
+actionTd.appendChild(editBtn);
+actionTd.appendChild(deleteBtn);
+
+}else{
+
+actionTd.textContent="View Only";
+
+}
+
+tr.appendChild(actionTd);
+tbody.appendChild(tr);
+
+});
+
+}
+
+document.getElementById("filterFromDate").onchange=renderIncomeExpenseHistory;
+document.getElementById("filterToDate").onchange=renderIncomeExpenseHistory;
+document.getElementById("filterType").onchange=renderIncomeExpenseHistory;
+document.getElementById("filterStatus").onchange=renderIncomeExpenseHistory;
+
+document.getElementById("resetHistoryFilters").onclick=()=>{
+
+document.getElementById("filterFromDate").value="";
+document.getElementById("filterToDate").value="";
+document.getElementById("filterType").value="all";
+document.getElementById("filterStatus").value="all";
+
+renderIncomeExpenseHistory();
+
+};
+
+
+
+  
 /* ================= INCOME & EXPENSE HISTORY ================= */
 
 async function loadIncomeExpenseHistory(){
