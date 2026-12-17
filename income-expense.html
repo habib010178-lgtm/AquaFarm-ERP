@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en">cell.textContent="৳ "+amount.toFixed(2);
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -85,6 +85,10 @@ Close Report
 </button>
 </div>
 
+<button type="button" id="printMonthlyReport" class="save-btn">
+Print Report
+</button>
+  
 <div style="max-width:220px;margin-bottom:15px">
 <label for="reportYear">Select Year</label>
 <input type="number" id="reportYear" min="2000" max="2100">
@@ -555,7 +559,7 @@ let rowTotal=0;
 monthlyTotals.forEach((amount,index)=>{
 
 const cell=document.createElement("td");
-cell.textContent="৳ "+amount.toFixed(2);
+cell.textContent=amount.toFixed(2);
 cell.style.textAlign="right";
 row.appendChild(cell);
 
@@ -565,7 +569,7 @@ grandTotals[index]+=amount;
 });
 
 const totalCell=document.createElement("td");
-totalCell.textContent="৳ "+rowTotal.toFixed(2);
+totalCell.textContent=rowTotal.toFixed(2);
 totalCell.style.textAlign="right";
 totalCell.style.fontWeight="bold";
 row.appendChild(totalCell);
@@ -587,14 +591,14 @@ totalRow.appendChild(totalLabel);
 grandTotals.forEach(amount=>{
 
 const cell=document.createElement("td");
-cell.textContent="৳ "+amount.toFixed(2);
+cell.textContent=amount.toFixed(2);
 cell.style.textAlign="right";
 totalRow.appendChild(cell);
 
 });
 
 const finalCell=document.createElement("td");
-finalCell.textContent="৳ "+grandTotal.toFixed(2);
+finalCell.textContent=grandTotal.toFixed(2);
 finalCell.style.textAlign="right";
 totalRow.appendChild(finalCell);
 
@@ -641,6 +645,60 @@ document.getElementById("reportYear").addEventListener("change",()=>{
 if(currentMonthlyReportType){
 renderMonthlyIncomeExpenseReport(currentMonthlyReportType);
 }
+});
+
+
+  
+/* PRINT MONTHLY REPORT */
+
+document.getElementById("printMonthlyReport").addEventListener("click",()=>{
+
+const report=document.getElementById("monthlyReportPanel");
+
+if(!report||report.style.display==="none"){
+alert("Please open a report first.");
+return;
+}
+
+const printWindow=window.open("","_blank");
+
+if(!printWindow){
+alert("Please allow pop-ups to print the report.");
+return;
+}
+
+printWindow.document.write(`
+<!DOCTYPE html>
+<html>
+<head>
+<title>Income Expense Report</title>
+<style>
+body{font-family:Arial,sans-serif;padding:20px;color:#222}
+h2{text-align:center;margin-bottom:5px}
+h3{text-align:center;margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{border:1px solid #777;padding:7px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:#e8f3ed}
+tr:last-child{font-weight:bold;background:#e8f3ed}
+@page{size:A3 landscape;margin:12mm}
+</style>
+</head>
+<body>
+<h2>ARB AgroTech</h2>
+<h3>${document.getElementById("monthlyReportTitle").textContent} - ${document.getElementById("reportYear").value}</h3>
+${document.getElementById("monthlyReportTable").outerHTML}
+</body>
+</html>
+`);
+
+printWindow.document.close();
+printWindow.focus();
+
+printWindow.onload=()=>{
+printWindow.print();
+};
+
 });
 
 
