@@ -146,6 +146,41 @@ Cancel Edit
 
 <div class="panel">
 <h3>Income & Expense History</h3>
+  
+<div class="filter-grid">
+  <div>
+    <label for="filterFromDate">From Date</label>
+    <input type="date" id="filterFromDate">
+  </div>
+
+  <div>
+    <label for="filterToDate">To Date</label>
+    <input type="date" id="filterToDate">
+  </div>
+
+  <div>
+    <label for="filterType">Type</label>
+    <select id="filterType">
+      <option value="all">All Types</option>
+      <option value="income">Income</option>
+      <option value="expense">Expense</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="filterStatus">Status</label>
+    <select id="filterStatus">
+      <option value="all">All Status</option>
+      <option value="draft">Draft</option>
+      <option value="posted">Posted</option>
+    </select>
+  </div>
+
+  <div>
+    <button type="button" id="resetHistoryFilters">Reset Filters</button>
+  </div>
+</div>
+
 
 <div class="table-wrap">
 <table>
