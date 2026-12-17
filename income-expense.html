@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,7 +43,30 @@ th{background:#f2f6f4}
 .edit-btn{background:#1769aa}
 .delete-btn{background:#d84343}
 .action-btn:disabled{opacity:.5;cursor:not-allowed}
-@media(max-width:600px){body{padding:12px}.card,.panel{padding:15px}}
+
+.filter-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+gap:12px;
+align-items:end;
+margin-bottom:18px;
+}
+
+.filter-grid button{
+width:100%;
+padding:11px 14px;
+border:none;
+border-radius:6px;
+background:#455a64;
+color:white;
+font-size:14px;
+cursor:pointer;
+}
+
+@media(max-width:600px){
+body{padding:12px}
+.card,.panel{padding:15px}
+}
 </style>
 </head>
 
@@ -146,41 +169,42 @@ Cancel Edit
 
 <div class="panel">
 <h3>Income & Expense History</h3>
-  
+
 <div class="filter-grid">
-  <div>
-    <label for="filterFromDate">From Date</label>
-    <input type="date" id="filterFromDate">
-  </div>
 
-  <div>
-    <label for="filterToDate">To Date</label>
-    <input type="date" id="filterToDate">
-  </div>
-
-  <div>
-    <label for="filterType">Type</label>
-    <select id="filterType">
-      <option value="all">All Types</option>
-      <option value="income">Income</option>
-      <option value="expense">Expense</option>
-    </select>
-  </div>
-
-  <div>
-    <label for="filterStatus">Status</label>
-    <select id="filterStatus">
-      <option value="all">All Status</option>
-      <option value="draft">Draft</option>
-      <option value="posted">Posted</option>
-    </select>
-  </div>
-
-  <div>
-    <button type="button" id="resetHistoryFilters">Reset Filters</button>
-  </div>
+<div>
+<label for="filterFromDate">From Date</label>
+<input type="date" id="filterFromDate">
 </div>
 
+<div>
+<label for="filterToDate">To Date</label>
+<input type="date" id="filterToDate">
+</div>
+
+<div>
+<label for="filterType">Type</label>
+<select id="filterType">
+<option value="all">All Types</option>
+<option value="income">Income</option>
+<option value="expense">Expense</option>
+</select>
+</div>
+
+<div>
+<label for="filterStatus">Status</label>
+<select id="filterStatus">
+<option value="all">All Status</option>
+<option value="draft">Draft</option>
+<option value="posted">Posted</option>
+</select>
+</div>
+
+<div>
+<button type="button" id="resetHistoryFilters">Reset Filters</button>
+</div>
+
+</div>
 
 <div class="table-wrap">
 <table>
@@ -195,6 +219,7 @@ Cancel Edit
 <th>Action</th>
 </tr>
 </thead>
+
 <tbody id="incomeExpenseHistory">
 <tr>
 <td colspan="7" style="text-align:center">Loading history...</td>
@@ -209,6 +234,7 @@ Cancel Edit
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+
 const SUPABASE_URL="https://qjutiprfupdgyvblzvlc.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_1l7snNDxYv9llPiiaSPEuw_pRerlZv1";
 const BUCKET_NAME="aquafarm-vouchers";
@@ -224,6 +250,7 @@ let currentUserId=null;
 let currentFarmRole=null;
 let incomeExpenseCategories=[];
 let editingEntryId=null;
+let incomeExpenseHistoryData=[];
 
 
 /* ================= SUMMARY ================= */
@@ -327,8 +354,7 @@ accountSelect.innerHTML=
 }
 
 
-
-let incomeExpenseHistoryData = [];
+/* ================= HISTORY FILTER & RENDER ================= */
 
 function renderIncomeExpenseHistory(){
 
@@ -388,8 +414,13 @@ if(index===5){
 
 td.classList.add("history-status");
 
-if(item.status==="draft")td.classList.add("status-draft");
-if(item.status==="posted")td.classList.add("status-posted");
+if(item.status==="draft"){
+td.classList.add("status-draft");
+}
+
+if(item.status==="posted"){
+td.classList.add("status-posted");
+}
 
 }
 
@@ -408,6 +439,7 @@ const editBtn=document.createElement("button");
 editBtn.type="button";
 editBtn.textContent="Edit";
 editBtn.className="action-btn edit-btn";
+
 editBtn.addEventListener("click",()=>{
 editIncomeExpenseDraft(item.id);
 });
@@ -416,6 +448,7 @@ const deleteBtn=document.createElement("button");
 deleteBtn.type="button";
 deleteBtn.textContent="Delete";
 deleteBtn.className="action-btn delete-btn";
+
 deleteBtn.addEventListener("click",()=>{
 deleteIncomeExpenseDraft(item.id);
 });
@@ -436,12 +469,27 @@ tbody.appendChild(tr);
 
 }
 
-document.getElementById("filterFromDate").onchange=renderIncomeExpenseHistory;
-document.getElementById("filterToDate").onchange=renderIncomeExpenseHistory;
-document.getElementById("filterType").onchange=renderIncomeExpenseHistory;
-document.getElementById("filterStatus").onchange=renderIncomeExpenseHistory;
 
-document.getElementById("resetHistoryFilters").onclick=()=>{
+/* ================= HISTORY FILTER EVENTS ================= */
+
+document.getElementById("filterFromDate").addEventListener(
+"change",renderIncomeExpenseHistory
+);
+
+document.getElementById("filterToDate").addEventListener(
+"change",renderIncomeExpenseHistory
+);
+
+document.getElementById("filterType").addEventListener(
+"change",renderIncomeExpenseHistory
+);
+
+document.getElementById("filterStatus").addEventListener(
+"change",renderIncomeExpenseHistory
+);
+
+document.getElementById("resetHistoryFilters").addEventListener(
+"click",()=>{
 
 document.getElementById("filterFromDate").value="";
 document.getElementById("filterToDate").value="";
@@ -450,11 +498,10 @@ document.getElementById("filterStatus").value="all";
 
 renderIncomeExpenseHistory();
 
-};
+}
+);
 
 
-
-  
 /* ================= INCOME & EXPENSE HISTORY ================= */
 
 async function loadIncomeExpenseHistory(){
@@ -493,15 +540,11 @@ if(entryError)throw entryError;
 
 if(!entries || !entries.length){
 
+incomeExpenseHistoryData=[];
+
 updateIncomeExpenseSummary([]);
 
-tbody.innerHTML=`
-<tr>
-<td colspan="7" style="text-align:center">
-No Income or Expense records found.
-</td>
-</tr>
-`;
+renderIncomeExpenseHistory();
 
 return;
 
@@ -560,54 +603,17 @@ voucherNo:entry.voucher_no||"-"
 
 });
 
-updateIncomeExpenseSummary(history);
-
 incomeExpenseHistoryData=history;
 
+updateIncomeExpenseSummary(history);
+
 renderIncomeExpenseHistory();
-
-const actionTd=document.createElement("td");
-
-if(
-item.status==="draft" &&
-["admin","accountant"].includes(currentFarmRole)
-){
-
-const editBtn=document.createElement("button");
-editBtn.type="button";
-editBtn.textContent="Edit";
-editBtn.className="action-btn edit-btn";
-
-editBtn.addEventListener("click",()=>{
-editIncomeExpenseDraft(item.id);
-});
-
-const deleteBtn=document.createElement("button");
-deleteBtn.type="button";
-deleteBtn.textContent="Delete";
-deleteBtn.className="action-btn delete-btn";
-
-deleteBtn.addEventListener("click",()=>{
-deleteIncomeExpenseDraft(item.id);
-});
-
-actionTd.appendChild(editBtn);
-actionTd.appendChild(deleteBtn);
-
-}else{
-
-actionTd.textContent="View Only";
-
-}
-
-tr.appendChild(actionTd);
-tbody.appendChild(tr);
-
-});
 
 }catch(error){
 
 console.error("Income Expense History Error:",error);
+
+incomeExpenseHistoryData=[];
 
 updateIncomeExpenseSummary([]);
 
@@ -1183,3 +1189,4 @@ initializeIncomeExpense
 
 </body>
 </html>
+```
