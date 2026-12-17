@@ -380,8 +380,8 @@ function renderTrialBalance(){
 
     const net=debit-credit;
     const normal=String(a.normal_balance||"").toLowerCase();
-    const debitBalance=normal==="debit"?Math.max(0,net):Math.max(0,-net);
-    const creditBalance=normal==="debit"?Math.max(0,-net):Math.max(0,net);
+  const debitBalance=Math.max(0,net);
+  const creditBalance=Math.max(0,-net);
 
     totalDebit+=debitBalance;
     totalCredit+=creditBalance;
