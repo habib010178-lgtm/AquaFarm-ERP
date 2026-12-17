@@ -574,15 +574,15 @@ function renderTrialBalance(){
     <tr>
       <td>${escapeHTML(x.account.account_code)}</td>
       <td>${escapeHTML(x.account.account_name)}</td>
-      <td class="right">${money(x.debit)}</td>
-      <td class="right">${money(x.credit)}</td>
+      <td class="right">${number(x.debit).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+<td class="right">${number(x.credit).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
     </tr>`).join(""):`<tr><td colspan="4" class="empty">No accounts found</td></tr>`;
 
   document.getElementById("trialFoot").innerHTML=`
     <tr>
       <th colspan="2">Total</th>
-      <th class="right">${money(totalDebit)}</th>
-      <th class="right">${money(totalCredit)}</th>
+     <th class="right">${totalDebit.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})}</th>
+<th class="right">${totalCredit.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})}</th>
     </tr>`;
 }
 
