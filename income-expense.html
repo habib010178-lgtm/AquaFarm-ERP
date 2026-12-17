@@ -2,296 +2,277 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AquaFarm ERP - Income & Expense</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaFarm ERP - Income & Expense</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<style>
+*{box-sizing:border-box}
 
-    body {
-      margin: 0;
-      padding: 24px;
-      font-family: Arial, sans-serif;
-      background: #f4f6f9;
-      color: #263238;
-    }
+body{
+ margin:0;
+ padding:24px;
+ font-family:Arial,sans-serif;
+ background:#f4f6f9;
+ color:#263238;
+}
 
-    .container {
-      max-width: 1200px;
-      margin: auto;
-    }
+.container{max-width:1200px;margin:auto}
 
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
+.topbar{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:12px;
+ margin-bottom:24px;
+}
 
-    h2 {
-      margin: 0;
-      color: #174c3c;
-    }
+h2{margin:0;color:#174c3c}
 
-    .back-btn {
-      background: #455a64;
-      color: white;
-      padding: 10px 16px;
-      border-radius: 6px;
-      text-decoration: none;
-    }
+.back-btn{
+ background:#455a64;
+ color:white;
+ padding:10px 16px;
+ border-radius:6px;
+ text-decoration:none;
+}
 
-    .summary {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
+.summary{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+ gap:16px;
+ margin-bottom:24px;
+}
 
-    .card, .panel {
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,.06);
-    }
+.card,.panel{
+ background:white;
+ padding:20px;
+ border-radius:10px;
+ box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
 
-    .card h3 {
-      margin: 0 0 12px;
-      font-size: 14px;
-      color: #607d8b;
-    }
+.card h3{
+ margin:0 0 12px;
+ font-size:14px;
+ color:#607d8b;
+}
 
-    .amount {
-      font-size: 24px;
-      font-weight: bold;
-    }
+.amount{font-size:24px;font-weight:bold}
+.income{color:#16834b}
+.expense{color:#d84343}
+.balance{color:#1769aa}
 
-    .income { color: #16834b; }
-    .expense { color: #d84343; }
-    .balance { color: #1769aa; }
+.panel{margin-bottom:24px}
+.panel h3{margin-top:0;color:#174c3c}
 
-    .panel {
-      margin-bottom: 24px;
-    }
+.form-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:16px;
+}
 
-    .panel h3 {
-      margin-top: 0;
-      color: #174c3c;
-    }
+label{
+ display:block;
+ margin-bottom:7px;
+ font-weight:600;
+ font-size:14px;
+}
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-    }
+input,select,textarea{
+ width:100%;
+ padding:11px;
+ border:1px solid #ccd4d8;
+ border-radius:6px;
+ font-size:14px;
+}
 
-    label {
-      display: block;
-      margin-bottom: 7px;
-      font-weight: 600;
-      font-size: 14px;
-    }
+textarea{min-height:80px;resize:vertical}
+.full-width{grid-column:1/-1}
 
-    input, select, textarea {
-      width: 100%;
-      padding: 11px;
-      border: 1px solid #ccd4d8;
-      border-radius: 6px;
-      font-size: 14px;
-    }
+.save-btn{
+ background:#16834b;
+ color:white;
+ border:none;
+ border-radius:6px;
+ padding:12px 24px;
+ font-size:15px;
+ cursor:pointer;
+}
 
-    textarea {
-      min-height: 80px;
-      resize: vertical;
-    }
+.save-btn:disabled{opacity:.6;cursor:not-allowed}
 
-    .full-width {
-      grid-column: 1 / -1;
-    }
+.table-wrap{overflow-x:auto}
 
-    .save-btn {
-      background: #16834b;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      padding: 12px 24px;
-      font-size: 15px;
-      cursor: pointer;
-    }
+table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:650px;
+}
 
-    .save-btn:disabled {
-      opacity: .6;
-      cursor: not-allowed;
-    }
+th,td{
+ padding:12px;
+ border-bottom:1px solid #e5e9ec;
+ text-align:left;
+}
 
-    .table-wrap {
-      overflow-x: auto;
-    }
+th{background:#f2f6f4}
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 650px;
-    }
+.notice{
+ padding:12px;
+ background:#fff8e1;
+ border-left:4px solid #e0a000;
+ border-radius:5px;
+ margin-bottom:18px;
+ font-size:14px;
+}
 
-    th, td {
-      padding: 12px;
-      border-bottom: 1px solid #e5e9ec;
-      text-align: left;
-    }
+.status-message{
+ margin-top:12px;
+ font-size:14px;
+ color:#455a64;
+}
 
-    th {
-      background: #f2f6f4;
-    }
-
-    .notice {
-      padding: 12px;
-      background: #fff8e1;
-      border-left: 4px solid #e0a000;
-      border-radius: 5px;
-      margin-bottom: 18px;
-      font-size: 14px;
-    }
-  </style>
+@media(max-width:600px){
+ body{padding:12px}
+ .card,.panel{padding:15px}
+}
+</style>
 </head>
 
 <body>
 <div class="container">
 
-  <div class="topbar">
-    <h2>Income & Expense Management</h2>
-    <a class="back-btn" href="index.html">← Dashboard</a>
+ <div class="topbar">
+  <h2>Income & Expense Management</h2>
+  <a class="back-btn" href="index.html">← Dashboard</a>
+ </div>
+
+ <div class="summary">
+  <div class="card">
+   <h3>Total Income</h3>
+   <div class="amount income">৳ 0.00</div>
   </div>
 
-  <div class="summary">
-    <div class="card">
-      <h3>Total Income</h3>
-      <div class="amount income">৳ 0.00</div>
-    </div>
-
-    <div class="card">
-      <h3>Total Expense</h3>
-      <div class="amount expense">৳ 0.00</div>
-    </div>
-
-    <div class="card">
-      <h3>Net Balance</h3>
-      <div class="amount balance">৳ 0.00</div>
-    </div>
+  <div class="card">
+   <h3>Total Expense</h3>
+   <div class="amount expense">৳ 0.00</div>
   </div>
 
-  <div class="panel">
-    <h3>New Income / Expense Entry</h3>
+  <div class="card">
+   <h3>Net Balance</h3>
+   <div class="amount balance">৳ 0.00</div>
+  </div>
+ </div>
 
-    <div class="notice">
-      নতুন এন্ট্রি প্রথমে Draft হিসেবে থাকবে। যাচাইয়ের পর Accounting-এ Post করা হবে।
-    </div>
+ <div class="panel">
+  <h3>New Income / Expense Entry</h3>
 
-    <form id="incomeExpenseForm">
-      <div class="form-grid">
-
-        <div>
-          <label for="entryType">Transaction Type</label>
-          <select id="entryType" required>
-            <option value="">Select Type</option>
-            <option value="income">Income</option>
-            <option value="expense">Expense</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="entryDate">Date</label>
-          <input type="date" id="entryDate" required>
-        </div>
-
-        <div>
-          <label for="entryCategory">Category</label>
-          <select id="entryCategory" required>
-            <option value="">Select Category</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="entryAmount">Amount (BDT)</label>
-          <input type="number" id="entryAmount"
-                 min="0.01" step="0.01" required
-                 placeholder="Enter amount">
-        </div>
-
-        <div>
-          <label for="paymentAccount">Cash / Bank Account</label>
-          <select id="paymentAccount" required>
-            <option value="">Select Account</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="reference">Reference Number</label>
-          <input type="text" id="reference"
-                 placeholder="Optional">
-        </div>
-
-        <div class="full-width">
-          <label for="description">Description</label>
-          <textarea id="description" required
-                    placeholder="Write transaction details"></textarea>
-        </div>
-
-        <div class="full-width">
-          <label for="voucher">Voucher Attachment</label>
-          <input type="file" id="voucher"
-                 accept="image/*,.pdf">
-        </div>
-
-        <div class="full-width">
-          <button type="button" class="save-btn" disabled>
-            Save Draft (Database connection pending)
-          </button>
-        </div>
-
-      </div>
-    </form>
+  <div class="notice">
+   নতুন এন্ট্রি প্রথমে Draft হিসেবে থাকবে।
+   যাচাইয়ের পর Accounting-এ Post করা হবে।
   </div>
 
-  <div class="panel">
-    <h3>Income & Expense History</h3>
+  <form id="incomeExpenseForm">
+   <div class="form-grid">
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Type</th>
-            <th>Category</th>
-            <th>Description</th>
-            <th>Amount</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td colspan="7" style="text-align:center;">
-              Database connection pending.
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div>
+     <label for="entryType">Transaction Type</label>
+     <select id="entryType" required>
+      <option value="">Select Type</option>
+      <option value="income">Income</option>
+      <option value="expense">Expense</option>
+     </select>
     </div>
+
+    <div>
+     <label for="entryDate">Date</label>
+     <input type="date" id="entryDate" required>
+    </div>
+
+    <div>
+     <label for="entryCategory">Category</label>
+     <select id="entryCategory" required>
+      <option value="">Select Category</option>
+     </select>
+    </div>
+
+    <div>
+     <label for="entryAmount">Amount (BDT)</label>
+     <input type="number" id="entryAmount"
+      min="0.01" step="0.01" required
+      placeholder="Enter amount">
+    </div>
+
+    <div>
+     <label for="paymentAccount">Cash / Bank Account</label>
+     <select id="paymentAccount" required>
+      <option value="">Select Account</option>
+     </select>
+    </div>
+
+    <div>
+     <label for="reference">Reference Number</label>
+     <input type="text" id="reference"
+      placeholder="Optional">
+    </div>
+
+    <div class="full-width">
+     <label for="description">Description</label>
+     <textarea id="description" required
+      placeholder="Write transaction details"></textarea>
+    </div>
+
+    <div class="full-width">
+     <label for="voucher">Voucher Attachment</label>
+     <input type="file" id="voucher" accept="image/*,.pdf">
+    </div>
+
+    <div class="full-width">
+     <button type="button" class="save-btn" disabled>
+      Save Draft (Not enabled yet)
+     </button>
+     <div id="statusMessage" class="status-message"></div>
+    </div>
+
+   </div>
+  </form>
+ </div>
+
+ <div class="panel">
+  <h3>Income & Expense History</h3>
+
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Date</th>
+      <th>Type</th>
+      <th>Category</th>
+      <th>Description</th>
+      <th>Amount</th>
+      <th>Status</th>
+      <th>Action</th>
+     </tr>
+    </thead>
+
+    <tbody>
+     <tr>
+      <td colspan="7" style="text-align:center">
+       Database connection pending.
+      </td>
+     </tr>
+    </tbody>
+   </table>
   </div>
+ </div>
 
 </div>
 
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  
+
 <script>
-/* ================= SUPABASE & FARM CONTEXT ================= */
+/* ================= SUPABASE CONFIGURATION ================= */
 
 const SUPABASE_URL="https://qjutiprfupdgyvblzvlc.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_1l7snNDxYv9llPiiaSPEuw_pRerlZv1";
@@ -306,22 +287,113 @@ let currentFarm=null;
 let farmList=[];
 let currentUserId=null;
 let currentFarmRole=null;
+let incomeExpenseCategories=[];
+
+
+/* ================= LOAD CATEGORIES ================= */
+
+async function loadIncomeExpenseCategories(){
+
+ const categorySelect=document.getElementById("entryCategory");
+ const entryType=document.getElementById("entryType").value;
+
+ categorySelect.innerHTML=
+  '<option value="">Select Category</option>';
+
+ if(!currentFarm || !entryType) return;
+
+ const categories=incomeExpenseCategories.filter(
+  account=>account.account_type===entryType
+ );
+
+ if(!categories.length){
+
+  categorySelect.innerHTML=
+   '<option value="">No category found</option>';
+
+  return;
+ }
+
+ categories.forEach(account=>{
+
+  const option=document.createElement("option");
+
+  option.value=account.id;
+
+  option.textContent=
+   account.account_code+" - "+account.account_name;
+
+  categorySelect.appendChild(option);
+
+ });
+
+}
+
+
+/* ================= LOAD CASH / BANK ACCOUNTS ================= */
+
+async function loadPaymentAccounts(){
+
+ const accountSelect=document.getElementById("paymentAccount");
+
+ accountSelect.innerHTML=
+  '<option value="">Select Account</option>';
+
+ const {data,error}=await supabaseClient
+  .from("cash_bank_accounts")
+  .select("id,account_id,account_name,account_type,is_active")
+  .eq("farm_id",currentFarm.id)
+  .eq("is_active",true)
+  .order("account_name");
+
+ if(error) throw error;
+
+ (data||[]).forEach(account=>{
+
+  const option=document.createElement("option");
+
+  // Journal entry line-এ chart_of_accounts ID লাগবে
+  option.value=account.account_id;
+
+  option.textContent=account.account_name;
+
+  accountSelect.appendChild(option);
+
+ });
+
+ if(!data || !data.length){
+  accountSelect.innerHTML=
+   '<option value="">No active Cash/Bank account found</option>';
+ }
+
+}
+
 
 /* ================= INITIALIZATION ================= */
 
 async function initializeIncomeExpense(){
 
+ const statusMessage=document.getElementById("statusMessage");
+
  try{
 
+  statusMessage.textContent="Connecting to database...";
+
   const {data,error}=await supabaseClient.auth.getSession();
-  if(error)throw error;
+
+  if(error) throw error;
 
   if(!data.session){
+
    window.location.replace("index.html");
+
    return;
   }
 
   currentUserId=data.session.user.id;
+
+
+  /* ACTIVE FARM MEMBERSHIP */
 
   const {data:memberships,error:memberError}=await supabaseClient
    .from("farm_members")
@@ -329,13 +401,18 @@ async function initializeIncomeExpense(){
    .eq("user_id",currentUserId)
    .eq("status","active");
 
-  if(memberError)throw memberError;
+  if(memberError) throw memberError;
 
   const farmIds=(memberships||[]).map(x=>x.farm_id);
 
   if(!farmIds.length){
+
    throw new Error("No active farm membership found.");
+
   }
+
+
+  /* LOAD ACTIVE FARMS */
 
   const {data:farms,error:farmError}=await supabaseClient
    .from("farms")
@@ -344,38 +421,94 @@ async function initializeIncomeExpense(){
    .eq("status","active")
    .order("created_at",{ascending:true});
 
-  if(farmError)throw farmError;
+  if(farmError) throw farmError;
 
   farmList=farms||[];
 
   if(!farmList.length){
+
    throw new Error("No active farm found.");
+
   }
 
-  const sel=document.getElementById("farmSelect");
 
-  sel.innerHTML=farmList.map(f=>
-   `<option value="${f.id}">${f.farm_name}</option>`
-  ).join("");
+  /* SELECT FIRST ACTIVE FARM */
 
   currentFarm=farmList[0];
 
   currentFarmRole=(
-   memberships.find(m=>m.farm_id===currentFarm.id)?.role||""
+   (memberships||[]).find(
+    m=>m.farm_id===currentFarm.id
+   )?.role||""
   ).toLowerCase();
+
+
+  /* LOAD INCOME AND EXPENSE CATEGORIES */
+
+  const {data:categories,error:categoryError}=await supabaseClient
+   .from("chart_of_accounts")
+   .select("id,account_code,account_name,account_type,is_active")
+   .eq("farm_id",currentFarm.id)
+   .in("account_type",["income","expense"])
+   .eq("is_active",true)
+   .order("account_code");
+
+  if(categoryError) throw categoryError;
+
+  incomeExpenseCategories=categories||[];
+
+
+  /* LOAD CASH / BANK ACCOUNTS */
+
+  await loadPaymentAccounts();
+
+
+  /* SET TODAY'S DATE */
+
+  const now=new Date();
+
+  const localDate=[
+   now.getFullYear(),
+   String(now.getMonth()+1).padStart(2,"0"),
+   String(now.getDate()).padStart(2,"0")
+  ].join("-");
+
+  document.getElementById("entryDate").value=localDate;
+
+
+  statusMessage.textContent=
+   "Connected successfully. Farm: "+currentFarm.farm_name;
+
+  console.log("Current Farm:",currentFarm);
+  console.log("Farm Role:",currentFarmRole);
+  console.log("Categories:",incomeExpenseCategories);
 
  }catch(e){
 
-  console.error(e);
+  console.error("Income Expense Initialization Error:",e);
+
+  statusMessage.textContent="Database error: "+e.message;
+
   alert("Initialization failed: "+e.message);
 
  }
 
 }
 
-document.addEventListener("DOMContentLoaded",initializeIncomeExpense);
+
+/* ================= EVENT LISTENERS ================= */
+
+document.getElementById("entryType").addEventListener(
+ "change",
+ loadIncomeExpenseCategories
+);
+
+document.addEventListener(
+ "DOMContentLoaded",
+ initializeIncomeExpense
+);
+
 </script>
-</body>
 
 </body>
 </html>
