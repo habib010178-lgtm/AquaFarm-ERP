@@ -139,7 +139,7 @@ th{background:#f2f6f4}
 <option value="posted">Posted</option>
 </select>
 </div>
-<div><button type="button" onclick="resetIncomeExpenseFilters()">Reset Filters</button></div>
+<div><button type="button" id="resetFiltersBtn">Reset Filters</button></div>
 </div>
 
 <div class="table-wrap">
@@ -897,7 +897,7 @@ alert("Initialization failed: "+error.message);
 
 /* EVENTS */
 
-document.getElementById("entryType").addEventListener("change",loadIncomeExpenseCategories);
+document.getElementById("resetFiltersBtn").addEventListener("click",resetIncomeExpenseFilters);
 document.getElementById("incomeExpenseForm").addEventListener("submit",saveIncomeExpenseDraft);
 
 document.getElementById("cancelEditBtn").addEventListener("click",()=>{
