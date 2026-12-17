@@ -1,1 +1,417 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaFarm ERP - Accounting</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:22px;font-family:Arial,sans-serif;background:#f4f6f9;color:#263238}
+.container{max-width:1400px;margin:auto}
+.header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.header h2{margin:0}
+button{border:0;border-radius:6px;padding:10px 15px;background:#1769aa;color:white;cursor:pointer}
+button:hover{opacity:.9}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tabs button{background:#dce5ed;color:#263238}
+.tabs button.active{background:#1769aa;color:white}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.card{background:white;padding:18px;border-radius:10px;box-shadow:0 2px 8px #0000000c}
+.card small{color:#607d8b}
+.amount{font-size:23px;font-weight:bold;margin-top:10px;overflow-wrap:anywhere}
+.panel{background:white;padding:18px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px #0000000c}
+.panel h3{margin-top:0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:11px;border-bottom:1px solid #e6eaf0;text-align:left;font-size:13px}
+th{background:#f0f4f7}
+.right{text-align:right}
+.status{padding:4px 8px;border-radius:12px;background:#edf1f5;font-size:12px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+input,select{padding:9px;border:1px solid #ccd5dd;border-radius:6px}
+.section{display:none}
+.section.active{display:block}
+.message{padding:12px;border-radius:7px;background:#eef4f8;margin:12px 0}
+.error{background:#ffebee;color:#b71c1c}
+.success{background:#e8f5e9;color:#1b5e20}
+.empty{text-align:center;padding:25px;color:#78909c}
+@media(max-width:600px){body{padding:12px}.panel{padding:12px}.amount{font-size:19px}}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+  <div>
+    <h2>📚 Accounting Dashboard</h2>
+    <small id="farmName">Loading farm...</small>
+  </div>
+  <button onclick="location.href='dashboard.html'">← Dashboard</button>
+</div>
+
+<div id="message" class="message">Loading accounting data...</div>
+
+<div class="cards">
+  <div class="card"><small>Total Income</small><div class="amount" id="totalIncome">৳ 0.00</div></div>
+  <div class="card"><small>Total Expense</small><div class="amount" id="totalExpense">৳ 0.00</div></div>
+  <div class="card"><small>Total Assets</small><div class="amount" id="totalAssets">৳ 0.00</div></div>
+  <div class="card"><small>Total Liabilities</small><div class="amount" id="totalLiabilities">৳ 0.00</div></div>
+  <div class="card"><small>Total Equity</small><div class="amount" id="totalEquity">৳ 0.00</div></div>
+</div>
+
+<div class="tabs">
+  <button class="active" onclick="showSection('accounts',this)">Chart of Accounts</button>
+  <button onclick="showSection('journals',this)">Journal Entries</button>
+  <button onclick="showSection('ledger',this)">General Ledger</button>
+  <button onclick="showSection('trial',this)">Trial Balance</button>
+</div>
+
+<div id="accounts" class="section active">
+  <div class="panel">
+    <h3>Chart of Accounts</h3>
+    <input id="accountSearch" placeholder="Search account..." oninput="renderAccounts()">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Code</th><th>Account Name</th><th>Type</th><th>Normal Balance</th><th>Status</th></tr></thead>
+        <tbody id="accountsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="journals" class="section">
+  <div class="panel">
+    <h3>Journal Entries</h3>
+    <div class="filters">
+      <input type="date" id="journalFrom">
+      <input type="date" id="journalTo">
+      <select id="journalStatus">
+        <option value="">All Status</option>
+        <option value="posted">Posted</option>
+        <option value="draft">Draft</option>
+      </select>
+      <button onclick="renderJournals()">Filter</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Voucher No</th><th>Type</th><th>Description</th><th>Status</th><th class="right">Debit</th><th class="right">Credit</th></tr></thead>
+        <tbody id="journalsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="ledger" class="section">
+  <div class="panel">
+    <h3>General Ledger</h3>
+    <div class="filters">
+      <select id="ledgerAccount" onchange="renderLedger()">
+        <option value="">Select Account</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Voucher No</th><th>Description</th><th class="right">Debit</th><th class="right">Credit</th><th class="right">Balance</th></tr></thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="trial" class="section">
+  <div class="panel">
+    <h3>Trial Balance</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Code</th><th>Account Name</th><th class="right">Debit</th><th class="right">Credit</th></tr></thead>
+        <tbody id="trialBody"></tbody>
+        <tfoot id="trialFoot"></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const SUPABASE_URL="https://qjutiprfupdgyvblzvlc.supabase.co";
+const SUPABASE_ANON_KEY="PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+let currentFarm=null;
+let currentUserId=null;
+let currentFarmRole=null;
+let accountsData=[];
+let journalsData=[];
+let linesData=[];
+
+const money=n=>"৳ "+Number(n||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+const number=n=>Number(n||0);
+const message=(text,type="")=>{
+  const el=document.getElementById("message");
+  el.textContent=text;
+  el.className="message "+type;
+};
+
+function showSection(id,btn){
+  document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+  if(id==="ledger")renderLedger();
+  if(id==="trial")renderTrialBalance();
+}
+
+async function initializeAccounting(){
+  try{
+    const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
+    if(sessionError)throw sessionError;
+    if(!session){
+      location.href="index.html";
+      return;
+    }
+
+    currentUserId=session.user.id;
+
+    const {data:members,error:memberError}=await supabaseClient
+      .from("farm_members")
+      .select("farm_id,role")
+      .eq("user_id",currentUserId)
+      .eq("status","active");
+
+    if(memberError)throw memberError;
+    if(!members||!members.length)throw new Error("No active farm membership found.");
+
+    const farmIds=members.map(x=>x.farm_id);
+
+    const {data:farms,error:farmError}=await supabaseClient
+      .from("farms")
+      .select("id,farm_code,farm_name,status")
+      .in("id",farmIds)
+      .eq("status","active")
+      .order("created_at",{ascending:true});
+
+    if(farmError)throw farmError;
+    if(!farms||!farms.length)throw new Error("No active farm found.");
+
+    currentFarm=farms[0];
+    currentFarmRole=members.find(x=>x.farm_id===currentFarm.id)?.role||"";
+
+    document.getElementById("farmName").textContent=currentFarm.farm_name;
+
+    await loadAccountingData();
+    message("Accounting data loaded successfully.","success");
+
+  }catch(error){
+    console.error(error);
+    message("Accounting load error: "+(error.message||error),"error");
+  }
+}
+
+async function loadAccountingData(){
+  const farmId=currentFarm.id;
+
+  const [accountResult,journalResult,lineResult]=await Promise.all([
+    supabaseClient.from("chart_of_accounts")
+      .select("id,farm_id,account_code,account_name,account_type,normal_balance,parent_account_id,is_system_account,is_active,description")
+      .eq("farm_id",farmId)
+      .order("account_code"),
+
+    supabaseClient.from("journal_entries")
+      .select("id,farm_id,voucher_no,voucher_date,voucher_type,source_module,source_id,description,status,total_debit,total_credit,created_by,posted_by,posted_at,reversal_of")
+      .eq("farm_id",farmId)
+      .order("voucher_date",{ascending:false}),
+
+    supabaseClient.from("journal_entry_lines")
+      .select("id,farm_id,journal_entry_id,account_id,description,debit,credit")
+      .eq("farm_id",farmId)
+  ]);
+
+  if(accountResult.error)throw accountResult.error;
+  if(journalResult.error)throw journalResult.error;
+  if(lineResult.error)throw lineResult.error;
+
+  accountsData=accountResult.data||[];
+  journalsData=journalResult.data||[];
+  linesData=lineResult.data||[];
+
+  renderAccounts();
+  renderJournals();
+  populateLedgerAccounts();
+  renderOverview();
+  renderTrialBalance();
+}
+
+function renderOverview(){
+  const totals={income:0,expense:0,asset:0,liability:0,equity:0};
+
+  const posted=journalsData.filter(j=>String(j.status).toLowerCase()==="posted");
+  const postedIds=new Set(posted.map(j=>j.id));
+
+  accountsData.forEach(account=>{
+    const type=String(account.account_type).toLowerCase();
+    let debit=0,credit=0;
+
+    linesData.filter(l=>l.account_id===account.id&&postedIds.has(l.journal_entry_id))
+      .forEach(l=>{
+        debit+=number(l.debit);
+        credit+=number(l.credit);
+      });
+
+    const normal=String(account.normal_balance||"").toLowerCase();
+    const balance=normal==="debit"?debit-credit:credit-debit;
+
+    if(type==="income")totals.income+=Math.max(0,balance);
+    if(type==="expense")totals.expense+=Math.max(0,balance);
+    if(type==="asset")totals.asset+=balance;
+    if(type==="liability")totals.liability+=balance;
+    if(type==="equity")totals.equity+=balance;
+  });
+
+  document.getElementById("totalIncome").textContent=money(totals.income);
+  document.getElementById("totalExpense").textContent=money(totals.expense);
+  document.getElementById("totalAssets").textContent=money(totals.asset);
+  document.getElementById("totalLiabilities").textContent=money(totals.liability);
+  document.getElementById("totalEquity").textContent=money(totals.equity);
+}
+
+function renderAccounts(){
+  const q=document.getElementById("accountSearch").value.toLowerCase();
+  const rows=accountsData.filter(a=>
+    String(a.account_code).toLowerCase().includes(q)||
+    String(a.account_name).toLowerCase().includes(q)||
+    String(a.account_type).toLowerCase().includes(q)
+  );
+
+  document.getElementById("accountsBody").innerHTML=rows.length?rows.map(a=>`
+    <tr>
+      <td>${escapeHTML(a.account_code)}</td>
+      <td>${escapeHTML(a.account_name)}</td>
+      <td>${escapeHTML(a.account_type)}</td>
+      <td>${escapeHTML(a.normal_balance)}</td>
+      <td><span class="status">${a.is_active?"Active":"Inactive"}</span></td>
+    </tr>`).join(""):`<tr><td colspan="5" class="empty">No accounts found</td></tr>`;
+}
+
+function renderJournals(){
+  const from=document.getElementById("journalFrom").value;
+  const to=document.getElementById("journalTo").value;
+  const status=document.getElementById("journalStatus").value.toLowerCase();
+
+  const rows=journalsData.filter(j=>{
+    if(from&&j.voucher_date<from)return false;
+    if(to&&j.voucher_date>to)return false;
+    if(status&&String(j.status).toLowerCase()!==status)return false;
+    return true;
+  });
+
+  document.getElementById("journalsBody").innerHTML=rows.length?rows.map(j=>`
+    <tr>
+      <td>${escapeHTML(j.voucher_date||"")}</td>
+      <td>${escapeHTML(j.voucher_no||"")}</td>
+      <td>${escapeHTML(j.voucher_type||"")}</td>
+      <td>${escapeHTML(j.description||"")}</td>
+      <td><span class="status">${escapeHTML(j.status||"")}</span></td>
+      <td class="right">${money(j.total_debit)}</td>
+      <td class="right">${money(j.total_credit)}</td>
+    </tr>`).join(""):`<tr><td colspan="7" class="empty">No journal entries found</td></tr>`;
+}
+
+function populateLedgerAccounts(){
+  const select=document.getElementById("ledgerAccount");
+  select.innerHTML='<option value="">Select Account</option>'+
+    accountsData.map(a=>`<option value="${a.id}">${escapeHTML(a.account_code)} - ${escapeHTML(a.account_name)}</option>`).join("");
+}
+
+function renderLedger(){
+  const accountId=document.getElementById("ledgerAccount").value;
+  const tbody=document.getElementById("ledgerBody");
+
+  if(!accountId){
+    tbody.innerHTML='<tr><td colspan="6" class="empty">Please select an account</td></tr>';
+    return;
+  }
+
+  const postedIds=new Set(journalsData
+    .filter(j=>String(j.status).toLowerCase()==="posted")
+    .map(j=>j.id));
+
+  const rows=linesData.filter(l=>l.account_id===accountId&&postedIds.has(l.journal_entry_id))
+    .map(l=>({line:l,journal:journalsData.find(j=>j.id===l.journal_entry_id)}))
+    .filter(x=>x.journal)
+    .sort((a,b)=>String(a.journal.voucher_date).localeCompare(String(b.journal.voucher_date)));
+
+  let balance=0;
+  const account=accountsData.find(a=>a.id===accountId);
+  const normal=String(account?.normal_balance||"").toLowerCase();
+
+  tbody.innerHTML=rows.length?rows.map(x=>{
+    const debit=number(x.line.debit);
+    const credit=number(x.line.credit);
+    balance+=normal==="debit"?debit-credit:credit-debit;
+    return `<tr>
+      <td>${escapeHTML(x.journal.voucher_date||"")}</td>
+      <td>${escapeHTML(x.journal.voucher_no||"")}</td>
+      <td>${escapeHTML(x.line.description||x.journal.description||"")}</td>
+      <td class="right">${money(debit)}</td>
+      <td class="right">${money(credit)}</td>
+      <td class="right">${money(balance)}</td>
+    </tr>`;
+  }).join(""):`<tr><td colspan="6" class="empty">No posted transactions for this account</td></tr>`;
+}
+
+function renderTrialBalance(){
+  const postedIds=new Set(journalsData
+    .filter(j=>String(j.status).toLowerCase()==="posted")
+    .map(j=>j.id));
+
+  let totalDebit=0,totalCredit=0;
+  const rows=accountsData.filter(a=>a.is_active).map(a=>{
+    let debit=0,credit=0;
+    linesData.filter(l=>l.account_id===a.id&&postedIds.has(l.journal_entry_id))
+      .forEach(l=>{
+        debit+=number(l.debit);
+        credit+=number(l.credit);
+      });
+
+    const net=debit-credit;
+    const normal=String(a.normal_balance||"").toLowerCase();
+    const debitBalance=normal==="debit"?Math.max(0,net):Math.max(0,-net);
+    const creditBalance=normal==="debit"?Math.max(0,-net):Math.max(0,net);
+
+    totalDebit+=debitBalance;
+    totalCredit+=creditBalance;
+
+    return {account:a,debit:debitBalance,credit:creditBalance};
+  });
+
+  document.getElementById("trialBody").innerHTML=rows.length?rows.map(x=>`
+    <tr>
+      <td>${escapeHTML(x.account.account_code)}</td>
+      <td>${escapeHTML(x.account.account_name)}</td>
+      <td class="right">${money(x.debit)}</td>
+      <td class="right">${money(x.credit)}</td>
+    </tr>`).join(""):`<tr><td colspan="4" class="empty">No accounts found</td></tr>`;
+
+  document.getElementById("trialFoot").innerHTML=`
+    <tr>
+      <th colspan="2">Total</th>
+      <th class="right">${money(totalDebit)}</th>
+      <th class="right">${money(totalCredit)}</th>
+    </tr>`;
+}
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+initializeAccounting();
+</script>
+</body>
+</html>
