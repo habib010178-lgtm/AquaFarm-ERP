@@ -235,6 +235,7 @@ Cancel Edit
 
 <script>
 
+  
 const SUPABASE_URL="https://qjutiprfupdgyvblzvlc.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_1l7snNDxYv9llPiiaSPEuw_pRerlZv1";
 const BUCKET_NAME="aquafarm-vouchers";
@@ -252,8 +253,11 @@ let incomeExpenseCategories=[];
 let editingEntryId=null;
 let incomeExpenseHistoryData=[];
 
+function normalizeStatus(status){
+return String(status||"draft").trim().toLowerCase();
+}
 
-/* ================= SUMMARY ================= */
+/* SUMMARY */
 
 function updateIncomeExpenseSummary(history){
 
@@ -262,45 +266,36 @@ let totalExpense=0;
 
 (history||[]).forEach(item=>{
 
-if(item.status!=="posted")return;
+if(normalizeStatus(item.status)!=="posted")return;
 
-if(item.type==="income"){
-totalIncome+=item.amount;
-}else if(item.type==="expense"){
-totalExpense+=item.amount;
-}
+if(item.type==="income")totalIncome+=Number(item.amount||0);
+if(item.type==="expense")totalExpense+=Number(item.amount||0);
 
 });
 
-document.getElementById("totalIncome").textContent=
-"৳ "+totalIncome.toFixed(2);
-
-document.getElementById("totalExpense").textContent=
-"৳ "+totalExpense.toFixed(2);
-
-document.getElementById("netBalance").textContent=
-"৳ "+(totalIncome-totalExpense).toFixed(2);
+document.getElementById("totalIncome").textContent="৳ "+totalIncome.toFixed(2);
+document.getElementById("totalExpense").textContent="৳ "+totalExpense.toFixed(2);
+document.getElementById("netBalance").textContent="৳ "+(totalIncome-totalExpense).toFixed(2);
 
 }
 
-
-/* ================= CATEGORY LOADING ================= */
+/* CATEGORY */
 
 async function loadIncomeExpenseCategories(){
 
-const categorySelect=document.getElementById("entryCategory");
-const entryType=document.getElementById("entryType").value;
+const select=document.getElementById("entryCategory");
+const type=document.getElementById("entryType").value;
 
-categorySelect.innerHTML='<option value="">Select Category</option>';
+select.innerHTML='<option value="">Select Category</option>';
 
-if(!currentFarm || !entryType)return;
+if(!currentFarm||!type)return;
 
 const categories=incomeExpenseCategories.filter(
-account=>account.account_type===entryType
+a=>String(a.account_type).toLowerCase()===type
 );
 
 if(!categories.length){
-categorySelect.innerHTML='<option value="">No category found</option>';
+select.innerHTML='<option value="">No category found</option>';
 return;
 }
 
@@ -309,21 +304,18 @@ categories.forEach(account=>{
 const option=document.createElement("option");
 option.value=account.id;
 option.textContent=account.account_code+" - "+account.account_name;
-
-categorySelect.appendChild(option);
+select.appendChild(option);
 
 });
 
 }
 
-
-/* ================= CASH / BANK ACCOUNTS ================= */
+/* CASH / BANK */
 
 async function loadPaymentAccounts(){
 
-const accountSelect=document.getElementById("paymentAccount");
-
-accountSelect.innerHTML='<option value="">Select Account</option>';
+const select=document.getElementById("paymentAccount");
+select.innerHTML='<option value="">Select Account</option>';
 
 const {data,error}=await supabaseClient
 .from("cash_bank_accounts")
@@ -339,22 +331,17 @@ if(error)throw error;
 const option=document.createElement("option");
 option.value=account.account_id;
 option.textContent=account.account_name;
-
-accountSelect.appendChild(option);
+select.appendChild(option);
 
 });
 
-if(!data || !data.length){
-
-accountSelect.innerHTML=
-'<option value="">No active Cash/Bank account found</option>';
-
+if(!data||!data.length){
+select.innerHTML='<option value="">No active Cash/Bank account found</option>';
 }
 
 }
 
-
-/* ================= HISTORY FILTER & RENDER ================= */
+/* HISTORY RENDER */
 
 function renderIncomeExpenseHistory(){
 
@@ -367,10 +354,10 @@ const status=document.getElementById("filterStatus").value;
 
 const filtered=incomeExpenseHistoryData.filter(item=>{
 
-if(fromDate && item.date<fromDate)return false;
-if(toDate && item.date>toDate)return false;
-if(type!=="all" && item.type!==type)return false;
-if(status!=="all" && item.status!==status)return false;
+if(fromDate&&item.date<fromDate)return false;
+if(toDate&&item.date>toDate)return false;
+if(type!=="all"&&item.type!==type)return false;
+if(status!=="all"&&normalizeStatus(item.status)!==status)return false;
 
 return true;
 
@@ -379,17 +366,8 @@ return true;
 tbody.innerHTML="";
 
 if(!filtered.length){
-
-tbody.innerHTML=`
-<tr>
-<td colspan="7" style="text-align:center">
-No matching records found.
-</td>
-</tr>
-`;
-
+tbody.innerHTML='<tr><td colspan="7" style="text-align:center">No matching records found.</td></tr>';
 return;
-
 }
 
 filtered.forEach(item=>{
@@ -401,8 +379,8 @@ item.date,
 item.type==="income"?"Income":"Expense",
 item.category,
 item.description,
-"৳ "+item.amount.toFixed(2),
-item.status.toUpperCase()
+"৳ "+Number(item.amount).toFixed(2),
+normalizeStatus(item.status).toUpperCase()
 ];
 
 values.forEach((value,index)=>{
@@ -411,17 +389,9 @@ const td=document.createElement("td");
 td.textContent=value;
 
 if(index===5){
-
 td.classList.add("history-status");
-
-if(item.status==="draft"){
-td.classList.add("status-draft");
-}
-
-if(item.status==="posted"){
-td.classList.add("status-posted");
-}
-
+if(normalizeStatus(item.status)==="draft")td.classList.add("status-draft");
+if(normalizeStatus(item.status)==="posted")td.classList.add("status-posted");
 }
 
 tr.appendChild(td);
@@ -431,7 +401,7 @@ tr.appendChild(td);
 const actionTd=document.createElement("td");
 
 if(
-item.status==="draft" &&
+normalizeStatus(item.status)==="draft"&&
 ["admin","accountant"].includes(currentFarmRole)
 ){
 
@@ -439,27 +409,19 @@ const editBtn=document.createElement("button");
 editBtn.type="button";
 editBtn.textContent="Edit";
 editBtn.className="action-btn edit-btn";
-
-editBtn.addEventListener("click",()=>{
-editIncomeExpenseDraft(item.id);
-});
+editBtn.addEventListener("click",()=>editIncomeExpenseDraft(item.id));
 
 const deleteBtn=document.createElement("button");
 deleteBtn.type="button";
 deleteBtn.textContent="Delete";
 deleteBtn.className="action-btn delete-btn";
-
-deleteBtn.addEventListener("click",()=>{
-deleteIncomeExpenseDraft(item.id);
-});
+deleteBtn.addEventListener("click",()=>deleteIncomeExpenseDraft(item.id));
 
 actionTd.appendChild(editBtn);
 actionTd.appendChild(deleteBtn);
 
 }else{
-
 actionTd.textContent="View Only";
-
 }
 
 tr.appendChild(actionTd);
@@ -469,27 +431,13 @@ tbody.appendChild(tr);
 
 }
 
+/* FILTER EVENTS */
 
-/* ================= HISTORY FILTER EVENTS ================= */
+["filterFromDate","filterToDate","filterType","filterStatus"].forEach(id=>{
+document.getElementById(id).addEventListener("change",renderIncomeExpenseHistory);
+});
 
-document.getElementById("filterFromDate").addEventListener(
-"change",renderIncomeExpenseHistory
-);
-
-document.getElementById("filterToDate").addEventListener(
-"change",renderIncomeExpenseHistory
-);
-
-document.getElementById("filterType").addEventListener(
-"change",renderIncomeExpenseHistory
-);
-
-document.getElementById("filterStatus").addEventListener(
-"change",renderIncomeExpenseHistory
-);
-
-document.getElementById("resetHistoryFilters").addEventListener(
-"click",()=>{
+document.getElementById("resetHistoryFilters").addEventListener("click",()=>{
 
 document.getElementById("filterFromDate").value="";
 document.getElementById("filterToDate").value="";
@@ -498,11 +446,9 @@ document.getElementById("filterStatus").value="all";
 
 renderIncomeExpenseHistory();
 
-}
-);
+});
 
-
-/* ================= INCOME & EXPENSE HISTORY ================= */
+/* LOAD HISTORY */
 
 async function loadIncomeExpenseHistory(){
 
@@ -510,27 +456,13 @@ const tbody=document.getElementById("incomeExpenseHistory");
 
 try{
 
-tbody.innerHTML=`
-<tr>
-<td colspan="7" style="text-align:center">Loading history...</td>
-</tr>
-`;
+tbody.innerHTML='<tr><td colspan="7" style="text-align:center">Loading history...</td></tr>';
 
-if(!currentFarm){
-throw new Error("Farm is not initialized.");
-}
+if(!currentFarm)throw new Error("Farm is not initialized.");
 
 const {data:entries,error:entryError}=await supabaseClient
 .from("journal_entries")
-.select(`
-id,
-voucher_no,
-voucher_date,
-voucher_type,
-description,
-status,
-source_module
-`)
+.select("id,voucher_no,voucher_date,voucher_type,description,status,source_module")
 .eq("farm_id",currentFarm.id)
 .in("voucher_type",["receipt","payment"])
 .is("source_module",null)
@@ -538,14 +470,11 @@ source_module
 
 if(entryError)throw entryError;
 
-if(!entries || !entries.length){
+if(!entries||!entries.length){
 
 incomeExpenseHistoryData=[];
-
 updateIncomeExpenseSummary([]);
-
 renderIncomeExpenseHistory();
-
 return;
 
 }
@@ -560,10 +489,7 @@ const {data:lines,error:lineError}=await supabaseClient
 if(lineError)throw lineError;
 
 const categoryMap=new Map(
-incomeExpenseCategories.map(account=>[
-account.id,
-account
-])
+incomeExpenseCategories.map(account=>[account.id,account])
 );
 
 const history=[];
@@ -582,31 +508,26 @@ if(!categoryLine)return;
 
 const category=categoryMap.get(categoryLine.account_id);
 
-const amount=Number(categoryLine.debit||0)+
-Number(categoryLine.credit||0);
+const amount=Number(categoryLine.debit||0)+Number(categoryLine.credit||0);
 
 if(!Number.isFinite(amount))return;
 
 history.push({
-
 id:entry.id,
 voucherType:entry.voucher_type,
 date:entry.voucher_date,
-type:category.account_type,
+type:String(category.account_type).toLowerCase(),
 category:category.account_code+" - "+category.account_name,
 description:entry.description||"-",
 amount:amount,
-status:entry.status||"draft",
+status:normalizeStatus(entry.status),
 voucherNo:entry.voucher_no||"-"
-
 });
 
 });
 
 incomeExpenseHistoryData=history;
-
 updateIncomeExpenseSummary(history);
-
 renderIncomeExpenseHistory();
 
 }catch(error){
@@ -614,11 +535,9 @@ renderIncomeExpenseHistory();
 console.error("Income Expense History Error:",error);
 
 incomeExpenseHistoryData=[];
-
 updateIncomeExpenseSummary([]);
 
 tbody.innerHTML="";
-
 const tr=document.createElement("tr");
 const td=document.createElement("td");
 
@@ -633,14 +552,11 @@ tbody.appendChild(tr);
 
 }
 
-
-/* ================= RESET FORM ================= */
+/* RESET FORM */
 
 function resetIncomeExpenseForm(){
 
-const form=document.getElementById("incomeExpenseForm");
-
-form.reset();
+document.getElementById("incomeExpenseForm").reset();
 
 editingEntryId=null;
 
@@ -648,13 +564,11 @@ document.getElementById("entryCategory").innerHTML=
 '<option value="">Select Category</option>';
 
 document.getElementById("saveDraftBtn").textContent="Save Draft";
-
 document.getElementById("cancelEditBtn").style.display="none";
 
 }
 
-
-/* ================= SAVE / UPDATE DRAFT ================= */
+/* SAVE / UPDATE DRAFT */
 
 async function saveIncomeExpenseDraft(event){
 
@@ -665,9 +579,7 @@ const status=document.getElementById("statusMessage");
 
 try{
 
-if(!currentFarm){
-throw new Error("Farm is not initialized.");
-}
+if(!currentFarm)throw new Error("Farm is not initialized.");
 
 if(!["admin","accountant"].includes(currentFarmRole)){
 throw new Error("Only Admin or Accountant can create vouchers.");
@@ -681,77 +593,42 @@ const paymentAccountId=document.getElementById("paymentAccount").value;
 const reference=document.getElementById("reference").value.trim();
 const description=document.getElementById("description").value.trim();
 
-if(!["income","expense"].includes(entryType)){
-throw new Error("Please select Income or Expense.");
-}
+if(!["income","expense"].includes(entryType))throw new Error("Please select Income or Expense.");
 
-if(!entryDate || !categoryId || !paymentAccountId || !description){
+if(!entryDate||!categoryId||!paymentAccountId||!description){
 throw new Error("Please complete all required fields.");
 }
 
 const amount=Number(amountText);
 
-if(
-!/^\d+(\.\d{1,2})?$/.test(amountText) ||
-!Number.isFinite(amount) ||
-amount<=0
-){
+if(!/^\d+(\.\d{1,2})?$/.test(amountText)||!Number.isFinite(amount)||amount<=0){
 throw new Error("Please enter a valid amount.");
 }
 
-const selectedCategory=incomeExpenseCategories.find(
-account=>account.id===categoryId
-);
+const selectedCategory=incomeExpenseCategories.find(a=>a.id===categoryId);
 
-if(!selectedCategory || selectedCategory.account_type!==entryType){
+if(!selectedCategory||String(selectedCategory.account_type).toLowerCase()!==entryType){
 throw new Error("Invalid transaction category.");
 }
 
-const paymentAccountOption=document.getElementById("paymentAccount")
-.selectedOptions[0];
-
-if(!paymentAccountOption || !paymentAccountOption.value){
-throw new Error("Please select a Cash / Bank Account.");
-}
-
 const finalDescription=reference
-? description+"\nReference: "+reference
-: description;
+?description+"\nReference: "+reference
+:description;
 
 let lines=[];
 
 if(entryType==="income"){
 
 lines=[
-{
-account_id:paymentAccountId,
-description:finalDescription,
-debit:amount,
-credit:0
-},
-{
-account_id:categoryId,
-description:finalDescription,
-debit:0,
-credit:amount
-}
+{account_id:paymentAccountId,description:finalDescription,debit:amount,credit:0},
+{account_id:categoryId,description:finalDescription,debit:0,credit:amount}
 ];
 
 }else{
 
 lines=[
-{
-account_id:categoryId,
-description:finalDescription,
-debit:amount,
-credit:0
-},
-{
-account_id:paymentAccountId,
-description:finalDescription,
-debit:0,
-credit:amount
-}
+{account_id:categoryId,description:finalDescription,debit:amount,credit:0},
+{account_id:paymentAccountId,description:finalDescription,debit:0,credit:amount}
 ];
 
 }
@@ -760,64 +637,46 @@ const isEditing=Boolean(editingEntryId);
 
 btn.disabled=true;
 btn.textContent=isEditing?"Updating Draft...":"Saving Draft...";
+status.textContent=isEditing?"Updating draft voucher...":"Creating draft voucher...";
 
-status.textContent=isEditing
-?"Updating draft voucher..."
-:"Creating draft voucher...";
-
-let data,error;
+let result;
 
 if(isEditing){
 
-const result=await supabaseClient.rpc(
-"update_draft_income_expense",
-{
+result=await supabaseClient.rpc("update_draft_income_expense",{
 p_entry_id:editingEntryId,
 p_voucher_date:entryDate,
 p_description:finalDescription,
 p_lines:lines
-}
-);
-
-data=result.data;
-error=result.error;
+});
 
 }else{
 
-const result=await supabaseClient.rpc(
-"create_journal_voucher",
-{
+result=await supabaseClient.rpc("create_journal_voucher",{
 p_farm_id:currentFarm.id,
 p_voucher_date:entryDate,
 p_voucher_type:entryType==="income"?"receipt":"payment",
 p_description:finalDescription,
 p_lines:lines
-}
-);
-
-data=result.data;
-error=result.error;
+});
 
 }
 
-if(error)throw error;
+if(result.error)throw result.error;
 
-if(!data || data.success!==true){
-throw new Error(data?.message || "Voucher operation failed.");
+if(!result.data||result.data.success!==true){
+throw new Error(result.data?.message||"Voucher operation failed.");
 }
 
-const successMessage=isEditing
-?"Draft updated successfully. Voucher No: "
-:"Draft saved successfully. Voucher No: ";
+const voucherNo=result.data.voucher_no||"Created";
+const successMessage=isEditing?"Draft updated successfully. Voucher No: ":"Draft saved successfully. Voucher No: ";
 
-status.textContent=successMessage+(data.voucher_no||"Created");
-
-alert(successMessage+(data.voucher_no||"Created"));
+status.textContent=successMessage+voucherNo;
+alert(successMessage+voucherNo);
 
 const preservedDate=entryDate;
 
 resetIncomeExpenseForm();
-
 document.getElementById("entryDate").value=preservedDate;
 
 await loadIncomeExpenseHistory();
@@ -825,9 +684,7 @@ await loadIncomeExpenseHistory();
 }catch(error){
 
 console.error("Save / Update Draft Error:",error);
-
 status.textContent="Operation failed: "+error.message;
-
 alert("Operation Failed: "+error.message);
 
 }finally{
@@ -839,8 +696,7 @@ btn.textContent=editingEntryId?"Update Draft":"Save Draft";
 
 }
 
-
-/* ================= EDIT DRAFT VOUCHER ================= */
+/* EDIT DRAFT */
 
 async function editIncomeExpenseDraft(entryId){
 
@@ -848,9 +704,7 @@ const status=document.getElementById("statusMessage");
 
 try{
 
-if(!currentFarm){
-throw new Error("Farm is not initialized.");
-}
+if(!currentFarm)throw new Error("Farm is not initialized.");
 
 if(!["admin","accountant"].includes(currentFarmRole)){
 throw new Error("Permission denied.");
@@ -864,14 +718,11 @@ const {data:entry,error:entryError}=await supabaseClient
 .maybeSingle();
 
 if(entryError)throw entryError;
-
-if(!entry){
-throw new Error("Voucher not found.");
-}
+if(!entry)throw new Error("Voucher not found.");
 
 if(
-entry.status!=="draft" ||
-!["receipt","payment"].includes(entry.voucher_type) ||
+normalizeStatus(entry.status)!=="draft"||
+!["receipt","payment"].includes(entry.voucher_type)||
 entry.source_module!==null
 ){
 throw new Error("Only manual draft vouchers can be edited.");
@@ -884,74 +735,45 @@ const {data:lines,error:linesError}=await supabaseClient
 .eq("journal_entry_id",entryId);
 
 if(linesError)throw linesError;
+if(!lines||lines.length!==2)throw new Error("Voucher lines could not be loaded.");
 
-if(!lines || lines.length!==2){
-throw new Error("Voucher lines could not be loaded.");
-}
-
-const entryType=entry.voucher_type==="receipt"
-?"income"
-:"expense";
+const entryType=entry.voucher_type==="receipt"?"income":"expense";
 
 document.getElementById("entryType").value=entryType;
-
 await loadIncomeExpenseCategories();
 
 const categoryLine=lines.find(line=>
-incomeExpenseCategories.some(account=>
-account.id===line.account_id
-)
+incomeExpenseCategories.some(account=>account.id===line.account_id)
 );
 
-if(!categoryLine){
-throw new Error("Income / Expense category not found.");
-}
+if(!categoryLine)throw new Error("Income / Expense category not found.");
 
-const cashLine=lines.find(line=>
-line.account_id!==categoryLine.account_id
-);
-
-if(!cashLine){
-throw new Error("Cash / Bank account not found.");
-}
+const cashLine=lines.find(line=>line.account_id!==categoryLine.account_id);
+if(!cashLine)throw new Error("Cash / Bank account not found.");
 
 const paymentSelect=document.getElementById("paymentAccount");
 
-const cashOptionExists=Array.from(paymentSelect.options).some(
-option=>option.value===cashLine.account_id
-);
-
-if(!cashOptionExists){
+if(!Array.from(paymentSelect.options).some(option=>option.value===cashLine.account_id)){
 throw new Error("The original Cash / Bank account is no longer active.");
 }
 
 document.getElementById("entryDate").value=entry.voucher_date;
-
-document.getElementById("entryCategory").value=
-categoryLine.account_id;
-
+document.getElementById("entryCategory").value=categoryLine.account_id;
 paymentSelect.value=cashLine.account_id;
 
 document.getElementById("entryAmount").value=
-(Number(categoryLine.debit)+Number(categoryLine.credit)).toFixed(2);
+(Number(categoryLine.debit||0)+Number(categoryLine.credit||0)).toFixed(2);
 
 const fullDescription=entry.description||"";
 const marker="\nReference: ";
 const refIndex=fullDescription.lastIndexOf(marker);
 
 if(refIndex>=0){
-
-document.getElementById("description").value=
-fullDescription.slice(0,refIndex);
-
-document.getElementById("reference").value=
-fullDescription.slice(refIndex+marker.length);
-
+document.getElementById("description").value=fullDescription.slice(0,refIndex);
+document.getElementById("reference").value=fullDescription.slice(refIndex+marker.length);
 }else{
-
 document.getElementById("description").value=fullDescription;
 document.getElementById("reference").value="";
-
 }
 
 editingEntryId=entry.id;
@@ -969,25 +791,20 @@ block:"start"
 }catch(error){
 
 console.error("Edit Draft Error:",error);
-
 status.textContent="Edit failed: "+error.message;
-
 alert("Edit Draft Failed: "+error.message);
 
 }
 
 }
 
-
-/* ================= DELETE DRAFT VOUCHER ================= */
+/* DELETE DRAFT */
 
 async function deleteIncomeExpenseDraft(entryId){
 
 try{
 
-if(!currentFarm){
-throw new Error("Farm is not initialized.");
-}
+if(!currentFarm)throw new Error("Farm is not initialized.");
 
 if(!["admin","accountant"].includes(currentFarmRole)){
 throw new Error("Permission denied.");
@@ -1001,44 +818,33 @@ const {data:entry,error:entryError}=await supabaseClient
 .maybeSingle();
 
 if(entryError)throw entryError;
-
-if(!entry){
-throw new Error("Voucher not found.");
-}
+if(!entry)throw new Error("Voucher not found.");
 
 if(
-entry.status!=="draft" ||
-!["receipt","payment"].includes(entry.voucher_type) ||
+normalizeStatus(entry.status)!=="draft"||
+!["receipt","payment"].includes(entry.voucher_type)||
 entry.source_module!==null
 ){
 throw new Error("Only manual draft vouchers can be deleted.");
 }
 
 const confirmed=confirm(
-"Are you sure you want to delete Draft Voucher "+
-entry.voucher_no+"?\n\nThis action cannot be undone."
+"Are you sure you want to delete Draft Voucher "+entry.voucher_no+"?\n\nThis action cannot be undone."
 );
 
 if(!confirmed)return;
 
-const {data,error}=await supabaseClient.rpc(
-"delete_draft_income_expense",
-{
+const {data,error}=await supabaseClient.rpc("delete_draft_income_expense",{
 p_entry_id:entryId
-}
-);
+});
 
 if(error)throw error;
 
-if(!data || data.success!==true){
+if(!data||data.success!==true){
 throw new Error(data?.message||"Voucher deletion failed.");
 }
 
-if(editingEntryId===entryId){
-
-resetIncomeExpenseForm();
-
-}
+if(editingEntryId===entryId)resetIncomeExpenseForm();
 
 alert("Draft voucher deleted successfully: "+entry.voucher_no);
 
@@ -1047,15 +853,13 @@ await loadIncomeExpenseHistory();
 }catch(error){
 
 console.error("Delete Draft Error:",error);
-
 alert("Delete Draft Failed: "+error.message);
 
 }
 
 }
 
-
-/* ================= INITIALIZATION ================= */
+/* INITIALIZATION */
 
 async function initializeIncomeExpense(){
 
@@ -1066,14 +870,11 @@ try{
 statusMessage.textContent="Connecting to database...";
 
 const {data,error}=await supabaseClient.auth.getSession();
-
 if(error)throw error;
 
 if(!data.session){
-
 window.location.replace("index.html");
 return;
-
 }
 
 currentUserId=data.session.user.id;
@@ -1087,10 +888,7 @@ const {data:memberships,error:memberError}=await supabaseClient
 if(memberError)throw memberError;
 
 const farmIds=(memberships||[]).map(x=>x.farm_id);
-
-if(!farmIds.length){
-throw new Error("No active farm membership found.");
-}
+if(!farmIds.length)throw new Error("No active farm membership found.");
 
 const {data:farms,error:farmError}=await supabaseClient
 .from("farms")
@@ -1102,14 +900,11 @@ const {data:farms,error:farmError}=await supabaseClient
 if(farmError)throw farmError;
 
 farmList=farms||[];
-
-if(!farmList.length){
-throw new Error("No active farm found.");
-}
+if(!farmList.length)throw new Error("No active farm found.");
 
 currentFarm=farmList[0];
 
-currentFarmRole=(
+currentFarmRole=String(
 (memberships||[]).find(m=>m.farm_id===currentFarm.id)?.role||""
 ).toLowerCase();
 
@@ -1128,62 +923,47 @@ incomeExpenseCategories=categories||[];
 await loadPaymentAccounts();
 
 const now=new Date();
-
-const localDate=[
+document.getElementById("entryDate").value=[
 now.getFullYear(),
 String(now.getMonth()+1).padStart(2,"0"),
 String(now.getDate()).padStart(2,"0")
 ].join("-");
 
-document.getElementById("entryDate").value=localDate;
-
 await loadIncomeExpenseHistory();
 
-statusMessage.textContent=
-"Connected successfully. Farm: "+currentFarm.farm_name;
+statusMessage.textContent="Connected successfully. Farm: "+currentFarm.farm_name;
 
 console.log("Current Farm:",currentFarm);
 console.log("Farm Role:",currentFarmRole);
 console.log("Categories:",incomeExpenseCategories);
 
-}catch(e){
+}catch(error){
 
-console.error("Income Expense Initialization Error:",e);
-
-statusMessage.textContent="Database error: "+e.message;
-
-alert("Initialization failed: "+e.message);
+console.error("Income Expense Initialization Error:",error);
+statusMessage.textContent="Database error: "+error.message;
+alert("Initialization failed: "+error.message);
 
 }
 
 }
 
-
-/* ================= EVENT LISTENERS ================= */
+/* EVENTS */
 
 document.getElementById("entryType").addEventListener(
-"change",
-loadIncomeExpenseCategories
+"change",loadIncomeExpenseCategories
 );
 
 document.getElementById("incomeExpenseForm").addEventListener(
-"submit",
-saveIncomeExpenseDraft
+"submit",saveIncomeExpenseDraft
 );
 
-document.getElementById("cancelEditBtn").addEventListener(
-"click",
-()=>{
+document.getElementById("cancelEditBtn").addEventListener("click",()=>{
 resetIncomeExpenseForm();
-document.getElementById("statusMessage").textContent=
-"Edit cancelled.";
-}
-);
+document.getElementById("statusMessage").textContent="Edit cancelled.";
+});
 
-document.addEventListener(
-"DOMContentLoaded",
-initializeIncomeExpense
-);
+document.addEventListener("DOMContentLoaded",initializeIncomeExpense);
+
 
 </script>
 
