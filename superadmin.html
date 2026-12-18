@@ -462,7 +462,26 @@ th {
         grid-template-columns: 1fr;
     }
 }
-   
+
+/* PAYMENT REFRESH BUTTON */
+
+#payments button[onclick="loadSubscriptionPayments()"] {
+    background: #16a34a !important;
+    color: #ffffff !important;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 22px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(22,163,74,0.20);
+    transition: 0.2s;
+}
+
+#payments button[onclick="loadSubscriptionPayments()"]:hover {
+    background: #15803d !important;
+    transform: translateY(-1px);
+}    
 </style>
 </head>
 
