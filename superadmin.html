@@ -2162,6 +2162,190 @@ function resetSubscriptionForm() {
     document.getElementById("subscriptionMessage").textContent = "";
 }
 
+
+// ==========================================
+// SUBSCRIPTION PAYMENT MANAGEMENT
+// ==========================================
+
+let subscriptionPaymentRows = [];
+
+async function loadSubscriptionPayments() {
+
+    const tbody = document.getElementById("subscriptionPaymentTableBody");
+
+    if (!tbody) return;
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="9" style="text-align:center;">
+                Loading payments...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const { data: subscriptions, error } = await supabaseClient
+            .from("farm_subscriptions")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        const { data: farms, error: farmError } = await supabaseClient
+            .from("farms")
+            .select("id, farm_code, farm_name");
+
+        if (farmError) throw farmError;
+
+        const farmMap = {};
+
+        (farms || []).forEach(farm => {
+            farmMap[farm.id] = farm;
+        });
+
+        subscriptionPaymentRows = (subscriptions || []).map(item => {
+
+            const farm = farmMap[item.farm_id];
+
+            return {
+                ...item,
+                farm_display: farm
+                    ? `${farm.farm_code} - ${farm.farm_name}`
+                    : "Unknown Farm"
+            };
+        });
+
+        const totalPayments = subscriptionPaymentRows.length;
+
+        const totalPaid = subscriptionPaymentRows
+            .filter(item => item.payment_status === "Paid")
+            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+        const pendingCount = subscriptionPaymentRows
+            .filter(item =>
+                item.payment_status === "Pending" ||
+                item.payment_status === "Unpaid"
+            ).length;
+
+        const failedCount = subscriptionPaymentRows
+            .filter(item => item.payment_status === "Failed")
+            .length;
+
+        document.getElementById("totalSubscriptionPayments").textContent =
+            totalPayments;
+
+        document.getElementById("totalPaidAmount").textContent =
+            totalPaid.toFixed(2);
+
+        document.getElementById("pendingPayments").textContent =
+            pendingCount;
+
+        document.getElementById("failedPayments").textContent =
+            failedCount;
+
+        const searchInput = document.getElementById("paymentSearch");
+        const statusFilter = document.getElementById("paymentStatusFilter");
+
+        if (searchInput) {
+            searchInput.oninput = filterSubscriptionPayments;
+        }
+
+        if (statusFilter) {
+            statusFilter.onchange = filterSubscriptionPayments;
+        }
+
+        filterSubscriptionPayments();
+
+    } catch (error) {
+
+        console.error("Payment Loading Error:", error);
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="9" style="text-align:center;color:#dc2626;">
+                    Unable to load payments: ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+    }
+}
+
+
+// FILTER PAYMENT LIST
+
+function filterSubscriptionPayments() {
+
+    const tbody = document.getElementById("subscriptionPaymentTableBody");
+
+    if (!tbody) return;
+
+    const searchText = (
+        document.getElementById("paymentSearch")?.value || ""
+    ).toLowerCase().trim();
+
+    const selectedStatus =
+        document.getElementById("paymentStatusFilter")?.value || "";
+
+    const filteredRows = subscriptionPaymentRows.filter(item => {
+
+        const matchesSearch =
+            item.farm_display.toLowerCase().includes(searchText) ||
+            (item.transaction_reference || "").toLowerCase().includes(searchText);
+
+        const matchesStatus =
+            !selectedStatus || item.payment_status === selectedStatus;
+
+        return matchesSearch && matchesStatus;
+    });
+
+    if (filteredRows.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="9" style="text-align:center;">
+                    No payment records found.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tbody.innerHTML = filteredRows.map(item => {
+
+        const recordDate = item.created_at
+            ? new Date(item.created_at).toLocaleDateString()
+            : "-";
+
+        let statusColor = "#64748b";
+
+        if (item.payment_status === "Paid") statusColor = "#16a34a";
+        if (item.payment_status === "Pending") statusColor = "#d97706";
+        if (item.payment_status === "Failed") statusColor = "#dc2626";
+
+        return `
+            <tr>
+                <td>${escapeHTML(item.farm_display)}</td>
+                <td>${escapeHTML(item.plan_name || "-")}</td>
+                <td>${escapeHTML(item.billing_cycle || "-")}</td>
+                <td>${Number(item.amount || 0).toFixed(2)}</td>
+                <td>${escapeHTML(item.payment_method || "-")}</td>
+                <td>${escapeHTML(item.transaction_reference || "-")}</td>
+                <td>${escapeHTML(recordDate)}</td>
+                <td>
+                    <span style="
+                        color:${statusColor};
+                        font-weight:600;">
+                        ${escapeHTML(item.payment_status || "Unpaid")}
+                    </span>
+                </td>
+                <td>-</td>
+            </tr>
+        `;
+
+    }).join("");
+}
     
 // ===================================
 // START DASHBOARD
@@ -2179,7 +2363,8 @@ async function initializeDashboard() {
     loadApplications(),
     loadFarms(),
     loadFarmOwners(),
-    loadSubscriptions()
+    loadSubscriptions(),
+    loadSubscriptionPayments()
 ]);
     } catch (error) {
 
