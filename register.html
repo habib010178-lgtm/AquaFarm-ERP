@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AquaFarm ERP - Register New Farm</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 * {
     box-sizing: border-box;
@@ -12,6 +14,7 @@
     padding: 0;
     font-family: Arial, sans-serif;
 }
+
 body {
     min-height: 100vh;
     display: flex;
@@ -20,6 +23,7 @@ body {
     background: linear-gradient(135deg, #064e3b, #059669, #34d399);
     padding: 20px;
 }
+
 .container {
     width: 100%;
     max-width: 480px;
@@ -28,29 +32,35 @@ body {
     border-radius: 18px;
     box-shadow: 0 15px 45px rgba(0,0,0,0.2);
 }
+
 .logo {
     text-align: center;
     margin-bottom: 25px;
 }
+
 .logo-icon {
     font-size: 48px;
 }
+
 h1 {
     color: #047857;
     font-size: 27px;
     margin-top: 8px;
 }
+
 .subtitle {
     color: #64748b;
     font-size: 13px;
     margin-top: 7px;
 }
+
 h2 {
     text-align: center;
     color: #1e293b;
     margin: 25px 0;
     font-size: 21px;
 }
+
 label {
     display: block;
     color: #334155;
@@ -58,6 +68,7 @@ label {
     font-weight: bold;
     margin-bottom: 8px;
 }
+
 input, textarea {
     width: 100%;
     padding: 13px;
@@ -67,13 +78,16 @@ input, textarea {
     font-size: 15px;
     outline: none;
 }
+
 input:focus, textarea:focus {
     border-color: #059669;
 }
+
 textarea {
     min-height: 75px;
     resize: vertical;
 }
+
 button {
     width: 100%;
     padding: 14px;
@@ -85,19 +99,23 @@ button {
     font-weight: bold;
     cursor: pointer;
 }
+
 button:hover {
     background: #047857;
 }
+
 button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
 #message {
     margin-top: 18px;
     text-align: center;
     font-size: 14px;
     line-height: 1.6;
 }
+
 .back-link {
     display: block;
     text-align: center;
@@ -106,6 +124,7 @@ button:disabled {
     text-decoration: none;
     font-size: 14px;
 }
+
 .footer {
     text-align: center;
     color: #94a3b8;
@@ -114,8 +133,11 @@ button:disabled {
 }
 </style>
 </head>
+
 <body>
+
 <div class="container">
+
     <div class="logo">
         <div class="logo-icon">🐟</div>
         <h1>AquaFarm ERP</h1>
@@ -123,8 +145,11 @@ button:disabled {
             Fish Farming Management & Accounting System
         </p>
     </div>
+
     <h2>Register New Farm</h2>
+
     <form id="registerForm">
+
         <label>Owner Name</label>
         <input
             type="text"
@@ -132,6 +157,7 @@ button:disabled {
             placeholder="Enter owner name"
             required
         >
+
         <label>Email Address</label>
         <input
             type="email"
@@ -139,6 +165,7 @@ button:disabled {
             placeholder="Enter email address"
             required
         >
+
         <label>Mobile Number</label>
         <input
             type="tel"
@@ -146,6 +173,7 @@ button:disabled {
             placeholder="Enter mobile number"
             required
         >
+
         <label>Farm Name</label>
         <input
             type="text"
@@ -153,97 +181,148 @@ button:disabled {
             placeholder="Enter farm name"
             required
         >
+
         <label>Farm Address</label>
         <textarea
             id="farmAddress"
             placeholder="Enter farm address"
             required
         ></textarea>
+
         <button type="submit" id="registerBtn">
             Submit Registration
         </button>
+
     </form>
+
     <a href="index.html" class="back-link">
         ← Back to Welcome Page
     </a>
+
     <div id="message"></div>
+
     <div class="footer">
         © 2026 AquaFarm ERP. All Rights Reserved.
     </div>
+
 </div>
+
 <script>
+
 const SUPABASE_URL =
 "https://qjutiprfupdgyvblzvlc.supabase.co";
+
 const SUPABASE_ANON_KEY =
 "sb_publishable_1l7snNDxYv9llPiiaSPEuw_pRerlZv1";
-// Registration Edge Function endpoint
+
 const REGISTRATION_API =
 SUPABASE_URL + "/functions/v1/submit-farm-application";
+
 document.getElementById("registerForm").addEventListener(
     "submit",
     async function(e) {
+
         e.preventDefault();
+
         const ownerName =
             document.getElementById("ownerName").value.trim();
+
         const email =
             document.getElementById("email").value.trim().toLowerCase();
+
         const phone =
             document.getElementById("phone").value.trim();
+
         const farmName =
             document.getElementById("farmName").value.trim();
+
         const farmAddress =
             document.getElementById("farmAddress").value.trim();
+
         const button =
             document.getElementById("registerBtn");
+
         const message =
             document.getElementById("message");
+
         if (!ownerName || !email || !phone || !farmName || !farmAddress) {
             message.style.color = "#dc2626";
             message.innerText = "Please complete all fields.";
             return;
         }
+
         button.disabled = true;
         button.innerText = "Submitting...";
+
         message.style.color = "#64748b";
         message.innerText = "Submitting your application...";
+
         try {
+
             const response = await fetch(REGISTRATION_API, {
+
                 method: "POST",
+
                 headers: {
                     "Content-Type": "application/json",
                     "apikey": SUPABASE_ANON_KEY,
                     "Authorization": "Bearer " + SUPABASE_ANON_KEY
                 },
+
                 body: JSON.stringify({
-                    "owner_name": "Test Owner",
-                    "owner_email": "testowner@example.com",
-                    "owner_phone": "01700000000",
-                    "farm_name": "Test Aqua Farm",
-                    "farm_address": "Kushtia, Bangladesh"
+
+                    owner_name: ownerName,
+                    owner_email: email,
+                    owner_phone: phone,
+                    farm_name: farmName,
+                    farm_address: farmAddress
+
                 })
+
             });
+
             const result = await response.json();
+
             if (!response.ok) {
                 throw new Error(
                     result.error || "Registration submission failed."
                 );
             }
+
+            if (!result.success) {
+                throw new Error(
+                    result.message || "Application was not submitted."
+                );
+            }
+
             message.style.color = "#047857";
+
             message.innerText =
                 result.message ||
                 "Your application has been submitted successfully. Please wait for Super Admin approval.";
+
             document.getElementById("registerForm").reset();
+
         } catch (error) {
+
             console.error("Registration Error:", error);
+
             message.style.color = "#dc2626";
+
             message.innerText =
                 error.message || "Unable to submit application. Please try again.";
+
         } finally {
+
             button.disabled = false;
             button.innerText = "Submit Registration";
+
         }
+
     }
 );
+
 </script>
+
 </body>
 </html>
