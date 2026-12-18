@@ -482,7 +482,219 @@ th {
     background: #15803d !important;
     transform: translateY(-1px);
 }
-   
+/* =====================================
+   REPORTS PAGE DESIGN
+===================================== */
+
+#reports {
+    padding: 18px;
+}
+
+/* DATE FILTER - FOUR COLUMNS */
+
+#reports > .card:first-of-type > div {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px !important;
+    align-items: end;
+}
+
+#reports > .card:first-of-type input[type="date"] {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    font-size: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+#reports > .card:first-of-type button {
+    width: 100%;
+    min-height: 44px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #2563eb;
+    color: white;
+}
+
+#reports > .card:first-of-type button:last-child {
+    background: #16a34a !important;
+}
+
+/* PLATFORM OVERVIEW */
+
+#reports .dashboard-cards {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px !important;
+}
+
+#reports .dashboard-cards .card {
+    padding: 20px 12px;
+    text-align: center;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    background: #eff6ff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+#reports .dashboard-cards .card:nth-child(2) {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+}
+
+#reports .dashboard-cards .card:nth-child(3) {
+    background: #f5f3ff;
+    border-color: #ddd6fe;
+}
+
+#reports .dashboard-cards .card:nth-child(4) {
+    background: #fff7ed;
+    border-color: #fed7aa;
+}
+
+/* FARM REPORTS - TWO COLUMNS */
+
+#reports .card > div[style*="display:flex"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px !important;
+}
+
+#reports .card > div[style*="display:flex"] > div {
+    padding: 18px 12px;
+    text-align: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+/* SUBSCRIPTION REPORTS - FIVE COLUMNS */
+
+#reports .card:nth-of-type(3) > div[style*="display:flex"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+#reports .card:nth-of-type(3) > div > div:nth-child(1) {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+#reports .card:nth-of-type(3) > div > div:nth-child(2) {
+    background: #f5f3ff;
+    border-color: #ddd6fe;
+}
+
+#reports .card:nth-of-type(3) > div > div:nth-child(3) {
+    background: #fff7ed;
+    border-color: #fed7aa;
+}
+
+#reports .card:nth-of-type(3) > div > div:nth-child(4) {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+}
+
+#reports .card:nth-of-type(3) > div > div:nth-child(5) {
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+/* PAYMENT REPORTS - FOUR COLUMNS */
+
+#reports .card:nth-of-type(4) > div[style*="display:flex"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+#reports .card:nth-of-type(4) > div > div:nth-child(1) {
+    background: #ecfdf5;
+    border-color: #86efac;
+}
+
+#reports .card:nth-of-type(4) > div > div:nth-child(2) {
+    background: #fffbeb;
+    border-color: #fde68a;
+}
+
+#reports .card:nth-of-type(4) > div > div:nth-child(3) {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+#reports .card:nth-of-type(4) > div > div:nth-child(4) {
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+/* ALL REPORT NUMBER CARDS */
+
+#reports .card > div[style*="display:flex"] h2,
+#reports .dashboard-cards .card h2 {
+    margin-top: 9px;
+    font-size: 25px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+#reports .card > div[style*="display:flex"] label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+#reports .card {
+    border-radius: 12px;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+    #reports .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #reports .card:nth-of-type(3) > div[style*="display:flex"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #reports > .card:first-of-type > div {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 550px) {
+    #reports {
+        padding: 10px;
+    }
+
+    #reports .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #reports .card:nth-of-type(3) > div[style*="display:flex"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #reports .card:nth-of-type(4) > div[style*="display:flex"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #reports > .card:first-of-type > div {
+        grid-template-columns: 1fr;
+    }
+
+    #reports .card > div[style*="display:flex"] h2,
+    #reports .dashboard-cards .card h2 {
+        font-size: 22px;
+    }
+}
+
+    
 </style>
 </head>
 
