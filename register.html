@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaFarm ERP - Register New Farm</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #064e3b, #059669, #34d399);
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    padding: 35px 30px;
+    border-radius: 18px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.logo-icon {
+    font-size: 48px;
+}
+
+h1 {
+    color: #047857;
+    font-size: 27px;
+    margin-top: 8px;
+}
+
+.subtitle {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+h2 {
+    text-align: center;
+    color: #1e293b;
+    margin: 25px 0;
+    font-size: 21px;
+}
+
+label {
+    display: block;
+    color: #334155;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    margin-bottom: 17px;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus, textarea:focus {
+    border-color: #059669;
+}
+
+textarea {
+    min-height: 75px;
+    resize: vertical;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    background: #059669;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #047857;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#message {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 18px;
+    color: #047857;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.footer {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">
+        <div class="logo-icon">🐟</div>
+        <h1>AquaFarm ERP</h1>
+        <p class="subtitle">
+            Fish Farming Management & Accounting System
+        </p>
+    </div>
+
+    <h2>Register New Farm</h2>
+
+    <form id="registerForm">
+
+        <label>Owner Name</label>
+        <input
+            type="text"
+            id="ownerName"
+            placeholder="Enter owner name"
+            required
+        >
+
+        <label>Email Address</label>
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter email address"
+            required
+        >
+
+        <label>Mobile Number</label>
+        <input
+            type="tel"
+            id="phone"
+            placeholder="Enter mobile number"
+            required
+        >
+
+        <label>Farm Name</label>
+        <input
+            type="text"
+            id="farmName"
+            placeholder="Enter farm name"
+            required
+        >
+
+        <label>Farm Address</label>
+        <textarea
+            id="farmAddress"
+            placeholder="Enter farm address"
+            required
+        ></textarea>
+
+        <label>Password</label>
+        <input
+            type="password"
+            id="password"
+            placeholder="Create password"
+            minlength="8"
+            required
+        >
+
+        <label>Confirm Password</label>
+        <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Confirm password"
+            minlength="8"
+            required
+        >
+
+        <button type="submit" id="registerBtn">
+            Submit Registration
+        </button>
+
+    </form>
+
+    <a href="index.html" class="back-link">
+        ← Back to Welcome Page
+    </a>
+
+    <div id="message"></div>
+
+    <div class="footer">
+        © 2026 AquaFarm ERP. All Rights Reserved.
+    </div>
+
+</div>
+
+<script>
+
+const SUPABASE_URL =
+"https://qjutiprfupdgyvblzvlc.supabase.co";
+
+const SUPABASE_ANON_KEY =
+"sb_publishable_1l7snNDxYv9llPiiaSPEuw_pRerlZv1";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+document.getElementById("registerForm").addEventListener(
+    "submit",
+    async function(e) {
+
+        e.preventDefault();
+
+        const ownerName =
+            document.getElementById("ownerName").value.trim();
+
+        const email =
+            document.getElementById("email").value.trim();
+
+        const phone =
+            document.getElementById("phone").value.trim();
+
+        const farmName =
+            document.getElementById("farmName").value.trim();
+
+        const farmAddress =
+            document.getElementById("farmAddress").value.trim();
+
+        const password =
+            document.getElementById("password").value;
+
+        const confirmPassword =
+            document.getElementById("confirmPassword").value;
+
+        const button =
+            document.getElementById("registerBtn");
+
+        const message =
+            document.getElementById("message");
+
+        if (password !== confirmPassword) {
+            message.style.color = "#dc2626";
+            message.innerText = "Passwords do not match.";
+            return;
+        }
+
+        message.style.color = "#64748b";
+        message.innerText = "Registration is not activated yet.";
+
+        /*
+        SECURITY NOTE:
+
+        Supabase table structure and approval workflow
+        must be verified before account creation.
+
+        Do not create an Auth account here until the
+        application submission process is secured.
+        */
+
+        button.disabled = false;
+
+    }
+);
+
+</script>
+
+</body>
+</html>
