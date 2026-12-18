@@ -595,20 +595,6 @@ async function loadDashboard() {
 
         }
 
-// ===================================
-// CHECK PLATFORM SUPER ADMIN
-// ===================================
-
-const { data: isPlatformAdmin, error: adminError } =
-    await supabaseClient.rpc("is_platform_admin");
-
-if (adminError) throw adminError;
-
-if (isPlatformAdmin === true) {
-    window.location.replace("superadmin.html");
-    return;
-}
-
         
 
         // LOGIN EMAIL
