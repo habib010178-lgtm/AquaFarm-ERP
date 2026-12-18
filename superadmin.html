@@ -1028,14 +1028,159 @@ th {
     </div>
 
 </div>
-    <!-- REPORTS TAB -->
-    <div class="section tab-panel" id="reports">
-        <h3>Platform Reports</h3>
-        <p style="margin-top:12px;color:#64748b;font-size:14px;">
-            Platform reports will be developed here.
-        </p>
+   
+<!-- REPORTS TAB -->
+<div class="section tab-panel" id="reports">
+
+    <h3>Platform Reports</h3>
+
+    <!-- DATE FILTER -->
+    <div class="card" style="margin-top:15px;padding:18px;">
+        <h4>Report Date Filter</h4>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;align-items:end;">
+
+            <div>
+                <label>From Date</label>
+                <input type="date" id="reportFromDate">
+            </div>
+
+            <div>
+                <label>To Date</label>
+                <input type="date" id="reportToDate">
+            </div>
+
+            <button type="button"
+                onclick="loadPlatformReports()">
+                Generate Report
+            </button>
+
+            <button type="button"
+                onclick="downloadPlatformReportCSV()"
+                style="background:#16a34a;color:white;">
+                Download CSV
+            </button>
+
+        </div>
     </div>
 
+    <!-- PLATFORM OVERVIEW -->
+    <div style="margin-top:20px;">
+        <h4>Platform Overview</h4>
+
+        <div class="dashboard-cards" style="margin-top:12px;">
+
+            <div class="card">
+                <h4>Total Farms</h4>
+                <h2 id="reportTotalFarms">0</h2>
+            </div>
+
+            <div class="card">
+                <h4>Active Farms</h4>
+                <h2 id="reportActiveFarms">0</h2>
+            </div>
+
+            <div class="card">
+                <h4>Total Farm Owners</h4>
+                <h2 id="reportTotalOwners">0</h2>
+            </div>
+
+            <div class="card">
+                <h4>Subscription Revenue</h4>
+                <h2 id="reportTotalRevenue">0.00</h2>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FARM REPORTS -->
+    <div class="card" style="margin-top:20px;padding:18px;">
+        <h4>Farm Reports</h4>
+
+        <div style="display:flex;gap:25px;flex-wrap:wrap;margin-top:15px;">
+            <div>
+                <label>Active Farms</label>
+                <h2 id="reportFarmActive">0</h2>
+            </div>
+
+            <div>
+                <label>Inactive Farms</label>
+                <h2 id="reportFarmInactive">0</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUBSCRIPTION REPORTS -->
+    <div class="card" style="margin-top:20px;padding:18px;">
+        <h4>Subscription Reports</h4>
+
+        <div style="display:flex;gap:25px;flex-wrap:wrap;margin-top:15px;">
+
+            <div>
+                <label>Monthly</label>
+                <h2 id="reportMonthly">0</h2>
+            </div>
+
+            <div>
+                <label>Half-Yearly</label>
+                <h2 id="reportHalfYearly">0</h2>
+            </div>
+
+            <div>
+                <label>Yearly</label>
+                <h2 id="reportYearly">0</h2>
+            </div>
+
+            <div>
+                <label>Active Subscriptions</label>
+                <h2 id="reportSubscriptionActive">0</h2>
+            </div>
+
+            <div>
+                <label>Expired Subscriptions</label>
+                <h2 id="reportSubscriptionExpired">0</h2>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PAYMENT REPORTS -->
+    <div class="card" style="margin-top:20px;padding:18px;">
+        <h4>Payment Reports</h4>
+
+        <div style="display:flex;gap:25px;flex-wrap:wrap;margin-top:15px;">
+
+            <div>
+                <label>Paid</label>
+                <h2 id="reportPaid">0</h2>
+            </div>
+
+            <div>
+                <label>Pending</label>
+                <h2 id="reportPending">0</h2>
+            </div>
+
+            <div>
+                <label>Unpaid</label>
+                <h2 id="reportUnpaid">0</h2>
+            </div>
+
+            <div>
+                <label>Failed</label>
+                <h2 id="reportFailed">0</h2>
+            </div>
+
+        </div>
+    </div>
+
+    <p id="reportMessage"
+       style="margin-top:15px;color:#64748b;font-size:13px;">
+       Reports are ready to generate.
+    </p>
+
+</div>
+
+    
     <!-- SETTINGS TAB -->
     <div class="section tab-panel" id="settings">
         <h3>Platform Settings</h3>
