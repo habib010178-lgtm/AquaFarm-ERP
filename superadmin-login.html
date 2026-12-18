@@ -145,6 +145,7 @@ button:disabled {
     <form id="loginForm">
 
         <label>Email Address</label>
+
         <input
             type="email"
             id="email"
@@ -153,6 +154,7 @@ button:disabled {
         >
 
         <label>Password</label>
+
         <input
             type="password"
             id="password"
@@ -197,94 +199,107 @@ const supabaseClient = window.supabase.createClient(
 
 
 // =================================
-// SUPER ADMIN LOGIN
+// SUPER ADMIN LOGIN + VERIFICATION
 // =================================
 
-document.getElementById("loginForm").addEventListener("submit", async function(e) {
+document.getElementById("loginForm").addEventListener(
+    "submit",
+    async function(e) {
 
-    e.preventDefault();
+        e.preventDefault();
 
-    const email =
-        document.getElementById("email").value.trim();
+        const email =
+            document.getElementById("email").value.trim();
 
-    const password =
-        document.getElementById("password").value;
+        const password =
+            document.getElementById("password").value;
 
-    const button =
-        document.getElementById("loginBtn");
+        const button =
+            document.getElementById("loginBtn");
 
-    const message =
-        document.getElementById("message");
+        const message =
+            document.getElementById("message");
 
-    button.disabled = true;
-    button.innerText = "Checking access...";
+        button.disabled = true;
+        button.innerText = "Verifying Super Admin...";
 
-    message.style.color = "#64748b";
-    message.innerText = "Please wait...";
+        message.style.color = "#64748b";
+        message.innerText = "Please wait. Checking your access...";
 
-    try {
+        try {
 
-        // STEP 1: SUPABASE LOGIN
+            // STEP 1: SUPABASE AUTHENTICATION
 
-        const { data, error } =
-            await supabaseClient.auth.signInWithPassword({
-                email: email,
-                password: password
-            });
+            const { data: loginData, error: loginError } =
+                await supabaseClient.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
 
-        if (error) {
-            throw error;
-        }
-
-
-        // STEP 2: CHECK PLATFORM ADMIN
-
-        const { data: isAdmin, error: adminError } =
-            await supabaseClient.rpc("is_platform_admin");
-
-        if (adminError) {
-            throw adminError;
-        }
+            if (loginError) {
+                throw loginError;
+            }
 
 
-        // STEP 3: DENY NORMAL USERS
+            // STEP 2: SERVER-SIDE PLATFORM ADMIN CHECK
+            // Supabase Database RPC
 
-        if (isAdmin !== true) {
+            const { data: isAdmin, error: adminError } =
+                await supabaseClient.rpc("is_platform_admin");
+
+            if (adminError) {
+                throw adminError;
+            }
+
+
+            // STEP 3: DENY UNAUTHORIZED USERS
+
+            if (isAdmin !== true) {
+
+                message.style.color = "#dc2626";
+
+                message.innerText =
+                    "Access Denied! You are not a Platform Admin.";
+
+                button.disabled = false;
+                button.innerText = "Super Admin Login";
+
+                return;
+            }
+
+
+            // STEP 4: VERIFIED PLATFORM ADMIN
+
+            message.style.color = "#059669";
+
+            message.innerText =
+                "Super Admin Verified! Redirecting...";
+
+            console.log(
+                "Verified Platform Admin:",
+                loginData.user.id
+            );
+
+            // STEP 5: OPEN SUPER ADMIN DASHBOARD
+
+            window.location.replace("/superadmin");
+
+        } catch (error) {
+
+            console.error("Super Admin Verification Error:", error);
 
             message.style.color = "#dc2626";
 
             message.innerText =
-                "Access Denied! You are not a Platform Admin.";
+                error.message || "Super Admin verification failed.";
 
             button.disabled = false;
             button.innerText = "Super Admin Login";
 
-            return;
         }
 
-
-        // STEP 4: ALLOW SUPER ADMIN
-
-        message.style.color = "#059669";
-
-        message.innerText =
-            "Super Admin Verified! Redirecting...";
-
-        console.log("Super Admin:", data.user);
-
-        window.location.replace("/superadmin");
-
-    } catch (error) {
-
-        message.style.color = "#dc2626";
-        message.innerText = error.message;
-
-        button.disabled = false;
-        button.innerText = "Super Admin Login";
-
     }
-
-});
+);
 
 </script>
 
