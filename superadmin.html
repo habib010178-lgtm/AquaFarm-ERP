@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AquaFarm ERP - Super Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 * {
     margin: 0;
@@ -33,9 +34,7 @@ body {
     padding-bottom: 25px;
     border-bottom: 1px solid #334155;
 }
-.brand .icon {
-    font-size: 38px;
-}
+.brand .icon { font-size: 38px; }
 .brand h2 {
     color: #6ee7b7;
     margin-top: 8px;
@@ -51,9 +50,7 @@ body {
     color: #fbbf24;
     letter-spacing: 1px;
 }
-.menu {
-    margin-top: 25px;
-}
+.menu { margin-top: 25px; }
 .menu a {
     display: block;
     color: #cbd5e1;
@@ -93,9 +90,7 @@ body {
     border-radius: 7px;
     cursor: pointer;
 }
-.content {
-    padding: 25px;
-}
+.content { padding: 25px; }
 .welcome {
     background: linear-gradient(120deg,#0f172a,#047857);
     color: white;
@@ -103,9 +98,7 @@ body {
     border-radius: 12px;
     margin-bottom: 25px;
 }
-.welcome h2 {
-    margin-bottom: 10px;
-}
+.welcome h2 { margin-bottom: 10px; }
 .welcome p {
     color: #d1fae5;
     font-size: 14px;
@@ -132,18 +125,11 @@ body {
     font-weight: bold;
     margin-top: 12px;
 }
-.card.inactive {
-    border-left-color: #dc2626;
-}
-.card.inactive .number {
-    color: #dc2626;
-}
-.card.pending {
-    border-left-color: #d97706;
-}
-.card.pending .number {
-    color: #d97706;
-}
+.card.inactive { border-left-color: #dc2626; }
+.card.inactive .number { color: #dc2626; }
+.card.pending { border-left-color: #d97706; }
+.card.pending .number { color: #d97706; }
+
 .section {
     background: white;
     padding: 22px;
@@ -159,9 +145,7 @@ body {
     margin-bottom: 18px;
     flex-wrap: wrap;
 }
-.section h3 {
-    color: #0f172a;
-}
+.section h3 { color: #0f172a; }
 .refresh {
     background: #047857;
     color: white;
@@ -170,9 +154,12 @@ body {
     border-radius: 6px;
     cursor: pointer;
 }
-.table-wrap {
-    overflow-x: auto;
+.refresh:disabled,
+.action-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
 }
+.table-wrap { overflow-x: auto; }
 table {
     width: 100%;
     border-collapse: collapse;
@@ -203,17 +190,30 @@ th {
     background: #fee2e2;
     color: #991b1b;
 }
+.pending-badge {
+    background: #fef3c7;
+    color: #92400e;
+}
+.action-btn {
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    margin: 2px;
+    font-size: 12px;
+}
+.approve-btn { background: #047857; }
+.reject-btn { background: #dc2626; }
+
 #message,
-#ownerMessage {
+#ownerMessage,
+#applicationMessage {
     margin-top: 15px;
     font-size: 14px;
 }
-.error {
-    color: #dc2626;
-}
-.success {
-    color: #047857;
-}
+.error { color: #dc2626; }
+.success { color: #047857; }
 .loading {
     color: #64748b;
     padding: 20px 0;
@@ -229,40 +229,6 @@ th {
     color: #94a3b8;
     font-size: 12px;
 }
-@media(max-width:1100px) {
-    .cards {
-        grid-template-columns: repeat(2,1fr);
-    }
-}
-@media(max-width:650px) {
-    .layout {
-        display: block;
-    }
-    .sidebar {
-        width: 100%;
-    }
-    .menu {
-        display: grid;
-        grid-template-columns: repeat(2,1fr);
-        gap: 5px;
-    }
-    .topbar {
-        padding: 15px;
-    }
-    .content {
-        padding: 15px;
-    }
-    .cards {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-    }
-    .card {
-        padding: 15px;
-    }
-    .card .number {
-        font-size: 24px;
-    }
-}
 #createFarmForm input {
     width: 100%;
     padding: 12px;
@@ -270,149 +236,216 @@ th {
     border-radius: 6px;
     font-size: 14px;
 }
-
 #createFarmForm input:focus {
     outline: 2px solid #059669;
     border-color: #059669;
 }
-
-#createFarmBtn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+@media(max-width:1100px) {
+    .cards { grid-template-columns: repeat(2,1fr); }
 }
-    
+@media(max-width:650px) {
+    .layout { display: block; }
+    .sidebar { width: 100%; }
+    .menu {
+        display: grid;
+        grid-template-columns: repeat(2,1fr);
+        gap: 5px;
+    }
+    .topbar { padding: 15px; }
+    .content { padding: 15px; }
+    .cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .card { padding: 15px; }
+    .card .number { font-size: 24px; }
+}
 </style>
 </head>
+
 <body>
 <div class="layout">
+
 <aside class="sidebar">
-<div class="brand">
-    <div class="icon">🐟</div>
-    <h2>AquaFarm ERP</h2>
-    <p>Fish Farming Management System</p>
-    <div class="admin-label">PLATFORM SUPER ADMIN</div>
-</div>
-<nav class="menu">
-    <a href="#dashboard" class="active">🏠 Dashboard</a>
-    <a href="#farms">🏞 Farm Management</a>
-    <a href="#owners">👥 Farm Owners</a>
-    <a href="#subscriptions">📋 Subscriptions</a>
-    <a href="#payments">💳 Payments</a>
-    <a href="#reports">📊 Reports</a>
-    <a href="#settings">⚙️ Platform Settings</a>
-    <a href="dashboard.html">🐟 My Farm Dashboard</a>
-</nav>
+    <div class="brand">
+        <div class="icon">🐟</div>
+        <h2>AquaFarm ERP</h2>
+        <p>Fish Farming Management System</p>
+        <div class="admin-label">PLATFORM SUPER ADMIN</div>
+    </div>
+
+    <nav class="menu">
+        <a href="#dashboard" class="active">🏠 Dashboard</a>
+        <a href="#applications">📝 Farm Applications</a>
+        <a href="#farms">🏞 Farm Management</a>
+        <a href="#owners">👥 Farm Owners</a>
+        <a href="#subscriptions">📋 Subscriptions</a>
+        <a href="#payments">💳 Payments</a>
+        <a href="#reports">📊 Reports</a>
+        <a href="#settings">⚙️ Platform Settings</a>
+        <a href="dashboard.html">🐟 My Farm Dashboard</a>
+    </nav>
 </aside>
+
 <main class="main">
+
 <header class="topbar">
     <h2>Super Admin Dashboard</h2>
     <button class="logout" onclick="logout()">Logout</button>
 </header>
+
 <div class="content" id="dashboard">
+
     <div class="welcome">
         <h2>Welcome to AquaFarm ERP</h2>
         <p>Platform Super Admin Control Panel</p>
         <p id="adminEmail" style="margin-top:10px;"></p>
     </div>
+
     <!-- DASHBOARD CARDS -->
     <div class="cards">
         <div class="card">
             <div class="label">Total Farms</div>
             <div class="number" id="totalFarms">-</div>
         </div>
+
         <div class="card">
             <div class="label">Active Farms</div>
             <div class="number" id="activeFarms">-</div>
         </div>
+
         <div class="card inactive">
             <div class="label">Inactive Farms</div>
             <div class="number" id="inactiveFarms">-</div>
         </div>
+
         <div class="card pending">
             <div class="label">Farm Owners</div>
             <div class="number" id="totalOwners">-</div>
         </div>
     </div>
+
+    <!-- FARM APPLICATIONS -->
+    <div class="section" id="applications">
+        <div class="section-header">
+            <div>
+                <h3>📝 Farm Registration Applications</h3>
+                <p style="color:#64748b;font-size:13px;margin-top:7px;">
+                    Review new farm registration requests.
+                </p>
+            </div>
+
+            <button class="refresh" id="refreshApplicationsBtn"
+                onclick="loadApplications()">
+                ↻ Refresh Applications
+            </button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Owner Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Farm Name</th>
+                        <th>Farm Address</th>
+                        <th>Applied Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="applicationTable">
+                    <tr>
+                        <td colspan="8" class="loading">
+                            Loading applications...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p id="applicationMessage"></p>
+    </div>
+
     <!-- FARM MANAGEMENT -->
     <div class="section" id="farms">
         <div class="section-header">
 
             <!-- INVITE FARM OWNER -->
-<div style="background:#f0fdf4;padding:20px;border-radius:10px;margin-bottom:22px;">
+            <div style="background:#f0fdf4;padding:20px;border-radius:10px;margin-bottom:22px;width:100%;">
+                <h3 style="margin-bottom:15px;">✉️ Invite New Farm Owner</h3>
 
-    <h3 style="margin-bottom:15px;">✉️ Invite New Farm Owner</h3>
+                <form id="inviteOwnerForm">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
 
-    <form id="inviteOwnerForm">
+                        <select id="inviteFarmId" required
+                            style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:6px;">
+                            <option value="">Select Farm</option>
+                        </select>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+                        <input id="ownerName" type="text"
+                            placeholder="Owner Full Name" required
+                            style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:6px;">
 
-            <select id="inviteFarmId" required
-                style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:6px;">
-                <option value="">Select Farm</option>
-            </select>
+                        <input id="ownerEmail" type="email"
+                            placeholder="Owner Email Address" required
+                            style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:6px;">
 
-            <input id="ownerName" type="text"
-                placeholder="Owner Full Name" required>
+                        <input id="ownerPhone" type="text"
+                            placeholder="Owner Phone Number"
+                            style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:6px;">
+                    </div>
 
-            <input id="ownerEmail" type="email"
-                placeholder="Owner Email Address" required>
+                    <button type="submit" class="refresh"
+                        id="inviteOwnerBtn" style="margin-top:15px;">
+                        Send Invitation
+                    </button>
+                </form>
 
-            <input id="ownerPhone" type="text"
-                placeholder="Owner Phone Number">
+                <p id="inviteMessage"></p>
+            </div>
 
-        </div>
-
-        <button type="submit" class="refresh"
-            id="inviteOwnerBtn" style="margin-top:15px;">
-            Send Invitation
-        </button>
-
-    </form>
-
-    <p id="inviteMessage"></p>
-
-</div>
             <h3>Farm Management</h3>
+
             <button class="refresh" onclick="loadFarms()">
                 ↻ Refresh Farms
             </button>
         </div>
-<div style="background:#f8fafc;padding:20px;border-radius:10px;margin-bottom:22px;">
 
-    <h3 style="margin-bottom:15px;">➕ Create New Farm</h3>
+        <!-- CREATE NEW FARM -->
+        <div style="background:#f8fafc;padding:20px;border-radius:10px;margin-bottom:22px;">
+            <h3 style="margin-bottom:15px;">➕ Create New Farm</h3>
 
-    <form id="createFarmForm">
+            <form id="createFarmForm">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+                    <input id="newFarmCode" type="text"
+                        placeholder="Farm Code (e.g. AF002)" required>
 
-            <input id="newFarmCode" type="text"
-                placeholder="Farm Code (e.g. AF002)" required>
+                    <input id="newFarmName" type="text"
+                        placeholder="Farm Name" required>
 
-            <input id="newFarmName" type="text"
-                placeholder="Farm Name" required>
+                    <input id="newFarmEmail" type="email"
+                        placeholder="Farm Email">
 
-            <input id="newFarmEmail" type="email"
-                placeholder="Farm Email">
+                    <input id="newFarmPhone" type="text"
+                        placeholder="Farm Phone">
 
-            <input id="newFarmPhone" type="text"
-                placeholder="Farm Phone">
+                    <input id="newFarmAddress" type="text"
+                        placeholder="Farm Address">
+                </div>
 
-            <input id="newFarmAddress" type="text"
-                placeholder="Farm Address">
+                <button type="submit" class="refresh" id="createFarmBtn"
+                    style="margin-top:15px;">
+                    Create Farm
+                </button>
+            </form>
 
+            <p id="createFarmMessage"></p>
         </div>
 
-        <button type="submit" class="refresh" id="createFarmBtn"
-            style="margin-top:15px;">
-            Create Farm
-        </button>
-
-    </form>
-
-    <p id="createFarmMessage"></p>
-
-</div>
-        
         <div class="table-wrap">
             <table>
                 <thead>
@@ -426,25 +459,30 @@ th {
                         <th>Created At</th>
                     </tr>
                 </thead>
+
                 <tbody id="farmTable">
                     <tr>
-                        <td colspan="6" class="loading">
+                        <td colspan="7" class="loading">
                             Loading farms...
                         </td>
                     </tr>
                 </tbody>
             </table>
         </div>
+
         <p id="message"></p>
     </div>
+
     <!-- FARM OWNERS -->
     <div class="section" id="owners">
         <div class="section-header">
             <h3>Farm Owner Information</h3>
+
             <button class="refresh" onclick="loadFarmOwners()">
                 ↻ Refresh Owners
             </button>
         </div>
+
         <div class="table-wrap">
             <table>
                 <thead>
@@ -458,6 +496,7 @@ th {
                         <th>Joined Date</th>
                     </tr>
                 </thead>
+
                 <tbody id="ownerTable">
                     <tr>
                         <td colspan="7" class="loading">
@@ -467,8 +506,10 @@ th {
                 </tbody>
             </table>
         </div>
+
         <p id="ownerMessage"></p>
     </div>
+
     <!-- OTHER MODULES -->
     <div class="section" id="subscriptions">
         <h3>Subscription Management</h3>
@@ -476,74 +517,300 @@ th {
             Monthly, Half-Yearly and Yearly subscription management will be developed here.
         </p>
     </div>
+
     <div class="section" id="payments">
         <h3>Payment Management</h3>
         <p style="margin-top:12px;color:#64748b;font-size:14px;">
             bKash and Nagad payment management will be developed here.
         </p>
     </div>
+
     <div class="section" id="reports">
         <h3>Platform Reports</h3>
         <p style="margin-top:12px;color:#64748b;font-size:14px;">
             Platform reports will be developed here.
         </p>
     </div>
+
     <div class="section" id="settings">
         <h3>Platform Settings</h3>
         <p style="margin-top:12px;color:#64748b;font-size:14px;">
             Platform settings will be developed here.
         </p>
     </div>
+
 </div>
+
 <div class="footer">
     AquaFarm ERP &copy; 2026 | Platform Administration
 </div>
+
 </main>
 </div>
+
 <script>
 // ===================================
 // SUPABASE CONFIGURATION
 // ===================================
 const SUPABASE_URL =
 "https://qjutiprfupdgyvblzvlc.supabase.co";
+
 const SUPABASE_ANON_KEY =
 "sb_publishable_1l7snNDxYv9llPiiaSPEuw_pRerlZv1";
+
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_ANON_KEY
 );
+
 // ===================================
 // CHECK PLATFORM ADMIN ACCESS
 // ===================================
 async function checkPlatformAdmin() {
+
     const { data: sessionData, error: sessionError } =
         await supabaseClient.auth.getSession();
+
     if (sessionError) throw sessionError;
+
     const session = sessionData.session;
+
     if (!session) {
         window.location.replace("index.html");
         return false;
     }
+
     document.getElementById("adminEmail").innerText =
         "Logged in: " + (session.user.email || "");
+
     const { data: isAdmin, error: adminError } =
         await supabaseClient.rpc("is_platform_admin");
+
     if (adminError) throw adminError;
+
     if (isAdmin !== true) {
         window.location.replace("index.html");
         return false;
     }
 
-    // Admin verification successful
     document.body.style.visibility = "visible";
 
     return true;
 }
 
-    // ===================================
+// ===================================
+// LOAD FARM APPLICATIONS
+// ===================================
+async function loadApplications() {
+
+    const table = document.getElementById("applicationTable");
+    const message = document.getElementById("applicationMessage");
+    const refreshBtn = document.getElementById("refreshApplicationsBtn");
+
+    table.innerHTML =
+        '<tr><td colspan="8" class="loading">Loading applications...</td></tr>';
+
+    message.innerText = "";
+    message.className = "";
+
+    refreshBtn.disabled = true;
+    refreshBtn.innerText = "Loading...";
+
+    try {
+
+        const { data: applications, error } = await supabaseClient
+            .from("farm_applications")
+            .select("id, owner_name, owner_email, owner_phone, farm_name, farm_address, status, created_at")
+            .eq("status", "pending")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        const list = applications || [];
+
+        if (list.length === 0) {
+            table.innerHTML =
+                '<tr><td colspan="8" class="empty">No pending applications found.</td></tr>';
+
+            message.innerText = "There are currently no pending applications.";
+            return;
+        }
+
+        table.innerHTML = list.map(application => {
+
+            const appliedDate = application.created_at
+                ? new Date(application.created_at).toLocaleString()
+                : "-";
+
+            return `
+                <tr>
+                    <td>${escapeHTML(application.owner_name)}</td>
+                    <td>${escapeHTML(application.owner_email)}</td>
+                    <td>${escapeHTML(application.owner_phone || "-")}</td>
+                    <td>${escapeHTML(application.farm_name)}</td>
+                    <td>${escapeHTML(application.farm_address || "-")}</td>
+                    <td>${escapeHTML(appliedDate)}</td>
+                    <td>
+                        <span class="badge pending-badge">Pending</span>
+                    </td>
+                    <td>
+                        <button class="action-btn approve-btn"
+                            onclick="reviewApplication('${escapeHTML(application.id)}','approve')">
+                            Approve
+                        </button>
+
+                        <button class="action-btn reject-btn"
+                            onclick="reviewApplication('${escapeHTML(application.id)}','reject')">
+                            Reject
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        message.innerText =
+            list.length + " pending application(s) found.";
+
+        message.className = "success";
+
+    } catch (error) {
+
+        console.error("Application Loading Error:", error);
+
+        table.innerHTML =
+            '<tr><td colspan="8" class="empty">Unable to load applications.</td></tr>';
+
+        message.innerText =
+            "Application Error: " + error.message;
+
+        message.className = "error";
+
+    } finally {
+
+        refreshBtn.disabled = false;
+        refreshBtn.innerText = "↻ Refresh Applications";
+    }
+}
+
+// ===================================
+// APPROVE / REJECT APPLICATION
+// ===================================
+async function reviewApplication(applicationId, action) {
+
+    let rejectionReason = "";
+
+    if (action === "approve") {
+
+        const confirmed = confirm(
+            "Are you sure you want to approve this application?\n\nA new farm will be created and an invitation will be sent to the owner."
+        );
+
+        if (!confirmed) return;
+
+    } else if (action === "reject") {
+
+        rejectionReason = prompt(
+            "Please enter the reason for rejecting this application:"
+        );
+
+        if (rejectionReason === null) return;
+
+        rejectionReason = rejectionReason.trim();
+
+        if (!rejectionReason) {
+            alert("Rejection reason is required.");
+            return;
+        }
+    }
+
+    try {
+
+        const buttons = document.querySelectorAll(
+            "#applicationTable button"
+        );
+
+        buttons.forEach(button => button.disabled = true);
+
+        document.getElementById("applicationMessage").innerText =
+            action === "approve"
+                ? "Approving application and sending owner invitation..."
+                : "Rejecting application...";
+
+        document.getElementById("applicationMessage").className = "";
+
+        const { data, error } = await supabaseClient.functions.invoke(
+            "review-farm-application",
+            {
+                body: {
+                    application_id: applicationId,
+                    action: action,
+                    rejection_reason: rejectionReason
+                }
+            }
+        );
+
+        if (error) {
+
+            let details = "";
+
+            if (error.context) {
+                try {
+                    const responseBody = await error.context.json();
+                    details = responseBody.error || responseBody.message || "";
+                } catch (_) {}
+            }
+
+            throw new Error(
+                details || error.message || "Request failed."
+            );
+        }
+
+        if (!data || data.success !== true) {
+            throw new Error(
+                data?.error || "Application review failed."
+            );
+        }
+
+        if (action === "approve") {
+
+            alert(
+                "Application approved successfully!\n\n" +
+                "Farm Code: " + data.farm_code + "\n" +
+                "Owner Email: " + data.owner_email + "\n\n" +
+                "Owner invitation has been sent."
+            );
+
+        } else {
+
+            alert("Application rejected successfully.");
+        }
+
+        await loadApplications();
+        await loadFarms();
+        await loadFarmOwners();
+
+    } catch (error) {
+
+        console.error("Application Review Error:", error);
+
+        alert(
+            "Application Review Error:\n" + error.message
+        );
+
+        document.getElementById("applicationMessage").innerText =
+            "Error: " + error.message;
+
+        document.getElementById("applicationMessage").className =
+            "error";
+
+        await loadApplications();
+
+    }
+}
+
+// ===================================
 // CREATE NEW FARM
 // ===================================
-
 document.getElementById("createFarmForm")
 .addEventListener("submit", async function(e) {
 
@@ -589,111 +856,141 @@ document.getElementById("createFarmForm")
 
         btn.disabled = false;
         btn.innerText = "Create Farm";
-
     }
-
 });
-    
-    
+
 // ===================================
 // LOAD ALL FARMS
 // ===================================
 async function loadFarms() {
+
     const message = document.getElementById("message");
     const farmTable = document.getElementById("farmTable");
+
     message.innerText = "";
     message.className = "";
+
     farmTable.innerHTML =
-        '<tr><td colspan="6" class="loading">Loading farms...</td></tr>';
+        '<tr><td colspan="7" class="loading">Loading farms...</td></tr>';
+
     try {
+
         const { data: farms, error } = await supabaseClient
             .from("farms")
-           .select("id, farm_code, farm_name, email, phone, address, status, created_at")
+            .select("id, farm_code, farm_name, email, phone, address, status, created_at")
             .order("created_at", { ascending: false });
+
         if (error) throw error;
+
         const farmList = farms || [];
-// Populate Farm Selection for Owner Invitation
-const farmSelect = document.getElementById("inviteFarmId");
 
-if (farmSelect) {
-    const selectedFarmId = farmSelect.value;
+        // Populate Farm Selection for Owner Invitation
+        const farmSelect = document.getElementById("inviteFarmId");
 
-    farmSelect.innerHTML =
-        '<option value="">Select Farm</option>' +
-        farmList.map(farm =>
-            `<option value="${escapeHTML(farm.id)}">
-                ${escapeHTML(farm.farm_code)} - ${escapeHTML(farm.farm_name)}
-            </option>`
-        ).join("");
+        if (farmSelect) {
 
-    if (selectedFarmId && farmList.some(farm => farm.id === selectedFarmId)) {
-        farmSelect.value = selectedFarmId;
-    }
-}
-        
+            const selectedFarmId = farmSelect.value;
+
+            farmSelect.innerHTML =
+                '<option value="">Select Farm</option>' +
+                farmList.map(farm =>
+                    `<option value="${escapeHTML(farm.id)}">
+                        ${escapeHTML(farm.farm_code)} - ${escapeHTML(farm.farm_name)}
+                    </option>`
+                ).join("");
+
+            if (selectedFarmId && farmList.some(farm => farm.id === selectedFarmId)) {
+                farmSelect.value = selectedFarmId;
+            }
+        }
+
         const active = farmList.filter(
             farm => farm.status === "active"
         ).length;
+
         const inactive = farmList.filter(
             farm => farm.status === "inactive"
         ).length;
+
         document.getElementById("totalFarms").innerText =
             farmList.length;
+
         document.getElementById("activeFarms").innerText =
             active;
+
         document.getElementById("inactiveFarms").innerText =
             inactive;
+
         if (farmList.length === 0) {
+
             farmTable.innerHTML =
                 '<tr><td colspan="7" class="empty">No farms found.</td></tr>';
+
             return;
         }
+
         farmTable.innerHTML = farmList.map(farm => {
+
             const statusClass =
                 farm.status === "active"
                 ? "active-badge"
                 : "inactive-badge";
+
             const createdAt = farm.created_at
                 ? new Date(farm.created_at).toLocaleDateString()
                 : "-";
+
             return `
                 <tr>
                     <td>${escapeHTML(farm.farm_code)}</td>
-                    <td>
-    <button class="refresh"
-        onclick="editFarm('${escapeHTML(farm.id)}')">
-        Edit
-    </button>
 
-    <button class="refresh"
-        onclick="toggleFarmStatus(
-            '${escapeHTML(farm.id)}',
-            '${escapeHTML(farm.status)}'
-        )">
-        ${farm.status === "active" ? "Deactivate" : "Activate"}
-    </button>
-</td>
                     <td>${escapeHTML(farm.farm_name)}</td>
+
                     <td>${escapeHTML(farm.email || "-")}</td>
+
                     <td>${escapeHTML(farm.phone || "-")}</td>
+
                     <td>
                         <span class="badge ${statusClass}">
                             ${escapeHTML(farm.status || "unknown")}
                         </span>
                     </td>
+
+                    <td>
+                        <button class="refresh"
+                            onclick="editFarm('${escapeHTML(farm.id)}')">
+                            Edit
+                        </button>
+
+                        <button class="refresh"
+                            onclick="toggleFarmStatus(
+                                '${escapeHTML(farm.id)}',
+                                '${escapeHTML(farm.status)}'
+                            )">
+                            ${farm.status === "active" ? "Deactivate" : "Activate"}
+                        </button>
+                    </td>
+
                     <td>${escapeHTML(createdAt)}</td>
                 </tr>
             `;
         }).join("");
+
         message.innerText =
             "Farm information loaded successfully.";
+
         message.className = "success";
+
     } catch (error) {
+
         console.error("Farm Loading Error:", error);
+
         farmTable.innerHTML =
-            '<tr><td colspan="6">Unable to load farm information.</td></tr>';
+            '<tr><td colspan="7">Unable to load farm information.</td></tr>';
+
         message.innerText =
             "Dashboard Error: " + error.message;
+
         message.className = "error";
     }
 }
@@ -701,7 +998,9 @@ if (farmSelect) {
 // ===================================
 // INVITE NEW FARM OWNER
 // ===================================
-document.getElementById("inviteOwnerForm").addEventListener("submit", async function(e) {
+document.getElementById("inviteOwnerForm")
+.addEventListener("submit", async function(e) {
+
     e.preventDefault();
 
     const btn = document.getElementById("inviteOwnerBtn");
@@ -713,6 +1012,7 @@ document.getElementById("inviteOwnerForm").addEventListener("submit", async func
     const owner_phone = document.getElementById("ownerPhone").value.trim();
 
     if (!farm_id || !owner_name || !owner_email) {
+
         msg.textContent = "Please fill all required fields.";
         msg.className = "error";
         return;
@@ -723,6 +1023,7 @@ document.getElementById("inviteOwnerForm").addEventListener("submit", async func
     msg.textContent = "";
 
     try {
+
         const { data, error } = await supabaseClient.functions.invoke(
             "invite-farm-owner",
             {
@@ -752,7 +1053,10 @@ document.getElementById("inviteOwnerForm").addEventListener("submit", async func
         document.getElementById("ownerPhone").value = "";
         document.getElementById("inviteFarmId").value = "";
 
+        await loadFarmOwners();
+
     } catch (error) {
+
         console.error("Invitation Error:", error);
 
         msg.textContent =
@@ -761,51 +1065,66 @@ document.getElementById("inviteOwnerForm").addEventListener("submit", async func
         msg.className = "error";
 
     } finally {
+
         btn.disabled = false;
         btn.textContent = "Send Invitation";
     }
 });
-    
+
 // ===================================
 // LOAD FARM OWNERS
 // ===================================
 async function loadFarmOwners() {
-    const ownerTable =
-        document.getElementById("ownerTable");
-    const ownerMessage =
-        document.getElementById("ownerMessage");
+
+    const ownerTable = document.getElementById("ownerTable");
+    const ownerMessage = document.getElementById("ownerMessage");
+
     ownerMessage.innerText = "";
     ownerMessage.className = "";
+
     ownerTable.innerHTML =
         '<tr><td colspan="7" class="loading">Loading owner information...</td></tr>';
+
     try {
+
         const { data: owners, error } =
             await supabaseClient.rpc("get_platform_farm_owners");
+
         if (error) throw error;
+
         const ownerList = owners || [];
-        // Count actual owner/admin records
+
         const actualOwners = ownerList.filter(owner =>
             owner.owner_email ||
             owner.owner_name ||
             owner.owner_phone
         );
+
         document.getElementById("totalOwners").innerText =
             actualOwners.length;
+
         if (actualOwners.length === 0) {
+
             ownerTable.innerHTML =
                 '<tr><td colspan="7" class="empty">No farm owner information found.</td></tr>';
+
             ownerMessage.innerText =
                 "No active Farm Admin information is currently available.";
+
             return;
         }
+
         ownerTable.innerHTML = actualOwners.map(owner => {
+
             const statusClass =
                 owner.owner_status === "active"
                 ? "active-badge"
                 : "inactive-badge";
+
             const joinedDate = owner.joined_at
                 ? new Date(owner.joined_at).toLocaleDateString()
                 : "-";
+
             return `
                 <tr>
                     <td>${escapeHTML(owner.farm_code || "-")}</td>
@@ -822,23 +1141,33 @@ async function loadFarmOwners() {
                 </tr>
             `;
         }).join("");
+
         ownerMessage.innerText =
             "Farm Owner information loaded successfully.";
+
         ownerMessage.className = "success";
+
     } catch (error) {
+
         console.error("Farm Owner Loading Error:", error);
+
         ownerTable.innerHTML =
             '<tr><td colspan="7">Unable to load Farm Owner information.</td></tr>';
+
         ownerMessage.innerText =
             "Owner Loading Error: " + error.message;
+
         ownerMessage.className = "error";
     }
 }
+
 // ===================================
 // HTML SAFE DISPLAY
 // ===================================
 function escapeHTML(value) {
+
     return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
         return {
             "&": "&amp;",
             "<": "&lt;",
@@ -848,27 +1177,30 @@ function escapeHTML(value) {
         }[char];
     });
 }
+
 // ===================================
 // LOGOUT
 // ===================================
 async function logout() {
+
     const { error } =
         await supabaseClient.auth.signOut();
+
     if (error) {
         alert(error.message);
         return;
     }
+
     window.location.replace("index.html");
 }
 
-    
 // ===================================
-// START DASHBOARD
+// EDIT FARM INFORMATION
 // ===================================
-
-    // Edit Farm Information
 async function editFarm(farmId) {
+
     try {
+
         const { data: farm, error } = await supabaseClient
             .from("farms")
             .select("id, farm_code, farm_name, email, phone, address, status")
@@ -908,16 +1240,20 @@ async function editFarm(farmId) {
         if (updateError) throw updateError;
 
         alert("Farm information updated successfully!");
+
         await loadFarms();
 
     } catch (error) {
+
         alert("Unable to update farm: " + error.message);
     }
 }
 
-
-// Activate / Deactivate Farm
+// ===================================
+// ACTIVATE / DEACTIVATE FARM
+// ===================================
 async function toggleFarmStatus(farmId, currentStatus) {
+
     const newStatus = currentStatus === "active"
         ? "inactive"
         : "active";
@@ -931,6 +1267,7 @@ async function toggleFarmStatus(farmId, currentStatus) {
     }
 
     try {
+
         const { data: farm, error } = await supabaseClient
             .from("farms")
             .select("farm_code, farm_name, email, phone, address")
@@ -955,29 +1292,46 @@ async function toggleFarmStatus(farmId, currentStatus) {
         if (updateError) throw updateError;
 
         alert("Farm status changed to " + newStatus + ".");
+
         await loadFarms();
 
     } catch (error) {
+
         alert("Unable to change farm status: " + error.message);
     }
 }
-    async function initializeDashboard() {
+
+// ===================================
+// START DASHBOARD
+// ===================================
+async function initializeDashboard() {
+
     try {
+
         const isAdmin = await checkPlatformAdmin();
+
         if (!isAdmin) return;
+
         await Promise.all([
+            loadApplications(),
             loadFarms(),
             loadFarmOwners()
         ]);
+
     } catch (error) {
+
         console.error(error);
+
         document.getElementById("message").innerText =
             "Dashboard Error: " + error.message;
+
         document.getElementById("message").className =
             "error";
     }
 }
+
 initializeDashboard();
+
 </script>
 </body>
 </html>
