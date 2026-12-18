@@ -336,8 +336,9 @@ th {
     <button class="logout" onclick="logout()">Logout</button>
 </header>
 
-<div class="content" id="dashboard">
+<div class="content">
 
+    <div id="dashboard" class="tab-panel active">
     <div class="welcome">
         <h2>Welcome to AquaFarm ERP</h2>
         <p>Platform Super Admin Control Panel</p>
@@ -1343,6 +1344,36 @@ async function toggleFarmStatus(farmId, currentStatus) {
     }
 }
 
+/* ===================================
+   SUPER ADMIN TAB NAVIGATION
+=================================== */
+function showSection(sectionId, clickedLink) {
+
+    document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.remove("active");
+    });
+
+    const selectedPanel = document.getElementById(sectionId);
+
+    if (selectedPanel) {
+        selectedPanel.classList.add("active");
+    }
+
+    document.querySelectorAll(".menu a").forEach(link => {
+        link.classList.remove("active");
+    });
+
+    if (clickedLink) {
+        clickedLink.classList.add("active");
+    }
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+    
 // ===================================
 // START DASHBOARD
 // ===================================
