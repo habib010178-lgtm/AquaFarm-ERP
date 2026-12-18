@@ -260,6 +260,15 @@ th {
     .card { padding: 15px; }
     .card .number { font-size: 24px; }
 }
+
+    /* SUPER ADMIN TAB NAVIGATION */
+.tab-panel {
+    display: none;
+}
+
+.tab-panel.active {
+    display: block;
+}
 </style>
 </head>
 
@@ -275,16 +284,49 @@ th {
     </div>
 
     <nav class="menu">
-        <a href="#dashboard" class="active">🏠 Dashboard</a>
-        <a href="#applications">📝 Farm Applications</a>
-        <a href="#farms">🏞 Farm Management</a>
-        <a href="#owners">👥 Farm Owners</a>
-        <a href="#subscriptions">📋 Subscriptions</a>
-        <a href="#payments">💳 Payments</a>
-        <a href="#reports">📊 Reports</a>
-        <a href="#settings">⚙️ Platform Settings</a>
-        <a href="dashboard.html">🐟 My Farm Dashboard</a>
-    </nav>
+    <a href="#dashboard" class="active"
+       onclick="showSection('dashboard', this); return false;">
+       🏠 Dashboard
+    </a>
+
+    <a href="#applications"
+       onclick="showSection('applications', this); return false;">
+       📝 Farm Applications
+    </a>
+
+    <a href="#farms"
+       onclick="showSection('farms', this); return false;">
+       🏞 Farm Management
+    </a>
+
+    <a href="#owners"
+       onclick="showSection('owners', this); return false;">
+       👥 Farm Owners
+    </a>
+
+    <a href="#subscriptions"
+       onclick="showSection('subscriptions', this); return false;">
+       📋 Subscriptions
+    </a>
+
+    <a href="#payments"
+       onclick="showSection('payments', this); return false;">
+       💳 Payments
+    </a>
+
+    <a href="#reports"
+       onclick="showSection('reports', this); return false;">
+       📊 Reports
+    </a>
+
+    <a href="#settings"
+       onclick="showSection('settings', this); return false;">
+       ⚙️ Platform Settings
+    </a>
+
+    <a href="dashboard.html">🐟 My Farm Dashboard</a>
+</nav>
+    
 </aside>
 
 <main class="main">
