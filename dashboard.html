@@ -595,6 +595,36 @@ async function loadDashboard() {
 
         }
 
+        // ===================================
+// SHOW SUPER ADMIN MENU FOR ADMIN ONLY
+// ===================================
+
+try {
+
+    const { data: isPlatformAdmin, error: adminError } =
+        await supabaseClient.rpc("is_platform_admin");
+
+    if (adminError) throw adminError;
+
+    if (isPlatformAdmin === true) {
+
+        const menu = document.querySelector(".menu");
+
+        const adminLink = document.createElement("a");
+
+        adminLink.href = "/superadmin";
+
+        adminLink.innerText = "🛡️ Super Admin Dashboard";
+
+        menu.appendChild(adminLink);
+
+    }
+
+} catch (adminCheckError) {
+
+    console.error("Platform Admin Check Error:", adminCheckError);
+
+}
         
 
         // LOGIN EMAIL
