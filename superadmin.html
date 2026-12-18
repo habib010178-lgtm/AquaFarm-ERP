@@ -6,138 +6,6 @@
 <title>AquaFarm ERP - Super Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-
-/* =====================================
-   SUBSCRIPTION MANAGEMENT DESIGN
-===================================== */
-
-#subscriptions .card {
-    width: 100%;
-    padding: 25px;
-    margin-top: 20px;
-    border-radius: 12px;
-    background: #ffffff;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-}
-
-#subscriptions #subscriptionForm {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 25px;
-    margin-top: 22px;
-}
-
-#subscriptions #subscriptionForm .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 0;
-}
-
-#subscriptions #subscriptionForm label {
-    font-size: 14px;
-    font-weight: 600;
-    color: #334155;
-}
-
-#subscriptions #subscriptionForm input,
-#subscriptions #subscriptionForm select,
-#subscriptions #subscriptionForm textarea {
-    width: 100%;
-    min-height: 44px;
-    padding: 11px 13px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    background: #ffffff;
-    color: #1e293b;
-    font-size: 14px;
-    box-sizing: border-box;
-}
-
-#subscriptions #subscriptionForm textarea {
-    min-height: 90px;
-    resize: vertical;
-}
-
-#subscriptions #subscriptionForm input:focus,
-#subscriptions #subscriptionForm select:focus,
-#subscriptions #subscriptionForm textarea:focus {
-    outline: none;
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
-}
-
-#subscriptions #subscriptionForm button {
-    min-height: 44px;
-    padding: 11px 22px;
-    border: none;
-    border-radius: 7px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-#subscriptions #subscriptionForm button[type="submit"] {
-    width: fit-content;
-    background: #2563eb;
-    color: white;
-}
-
-#subscriptions #subscriptionForm button[type="button"] {
-    width: fit-content;
-    background: #64748b !important;
-    color: white;
-    margin-left: 0 !important;
-}
-
-#subscriptions #subscriptionMessage {
-    grid-column: 1 / -1;
-}
-
-#subscriptions table {
-    border-collapse: collapse;
-    width: 100%;
-}
-
-#subscriptions table th {
-    background: #f1f5f9;
-    color: #334155;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 13px 12px;
-    text-align: left;
-    white-space: nowrap;
-}
-
-#subscriptions table td {
-    padding: 13px 12px;
-    border-bottom: 1px solid #e2e8f0;
-    font-size: 13px;
-    color: #475569;
-    white-space: nowrap;
-}
-
-#subscriptions table tr:hover {
-    background: #f8fafc;
-}
-
-/* Mobile Responsive */
-
-@media (max-width: 700px) {
-
-    #subscriptions .card {
-        padding: 15px;
-    }
-
-    #subscriptions #subscriptionForm {
-        grid-template-columns: 1fr;
-        gap: 15px;
-    }
-
-    #subscriptions #subscriptionForm button {
-        width: 100% !important;
-    }
-}
     
 <style>
 * {
@@ -410,6 +278,142 @@ th {
     .card { padding: 15px; }
     .card .number { font-size: 24px; }
 }
+
+
+/* =====================================
+   SUBSCRIPTION MANAGEMENT DESIGN
+===================================== */
+
+#subscriptions .card {
+    width: 100%;
+    padding: 25px;
+    margin-top: 20px;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+#subscriptions #subscriptionForm {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 25px;
+    margin-top: 22px;
+}
+
+#subscriptions #subscriptionForm .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+#subscriptions #subscriptionForm label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+#subscriptions #subscriptionForm input,
+#subscriptions #subscriptionForm select,
+#subscriptions #subscriptionForm textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+#subscriptions #subscriptionForm textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+#subscriptions #subscriptionForm input:focus,
+#subscriptions #subscriptionForm select:focus,
+#subscriptions #subscriptionForm textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+}
+
+#subscriptions #subscriptionForm button {
+    min-height: 44px;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#subscriptions #subscriptionForm button[type="submit"] {
+    width: fit-content;
+    background: #2563eb;
+    color: white;
+}
+
+#subscriptions #subscriptionForm button[type="button"] {
+    width: fit-content;
+    background: #64748b !important;
+    color: white;
+    margin-left: 0 !important;
+}
+
+#subscriptions #subscriptionMessage {
+    grid-column: 1 / -1;
+}
+
+#subscriptions table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+#subscriptions table th {
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 13px 12px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+#subscriptions table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+    color: #475569;
+    white-space: nowrap;
+}
+
+#subscriptions table tr:hover {
+    background: #f8fafc;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 700px) {
+
+    #subscriptions .card {
+        padding: 15px;
+    }
+
+    #subscriptions #subscriptionForm {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    #subscriptions #subscriptionForm button {
+        width: 100% !important;
+    }
+}
+
+
+   
 </style>
 </head>
 
