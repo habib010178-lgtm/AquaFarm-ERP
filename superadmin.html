@@ -91,6 +91,7 @@ body {
     cursor: pointer;
 }
 .content { padding: 25px; }
+
 .welcome {
     background: linear-gradient(120deg,#0f172a,#047857);
     color: white;
@@ -146,6 +147,7 @@ body {
     flex-wrap: wrap;
 }
 .section h3 { color: #0f172a; }
+
 .refresh {
     background: #047857;
     color: white;
@@ -208,7 +210,9 @@ th {
 
 #message,
 #ownerMessage,
-#applicationMessage {
+#applicationMessage,
+#inviteMessage,
+#createFarmMessage {
     margin-top: 15px;
     font-size: 14px;
 }
@@ -229,17 +233,30 @@ th {
     color: #94a3b8;
     font-size: 12px;
 }
-#createFarmForm input {
+#createFarmForm input,
+#inviteOwnerForm input,
+#inviteOwnerForm select {
     width: 100%;
     padding: 12px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-size: 14px;
 }
-#createFarmForm input:focus {
+#createFarmForm input:focus,
+#inviteOwnerForm input:focus,
+#inviteOwnerForm select:focus {
     outline: 2px solid #059669;
     border-color: #059669;
 }
+
+/* TAB NAVIGATION */
+.tab-panel {
+    display: none;
+}
+.tab-panel.active {
+    display: block;
+}
+
 @media(max-width:1100px) {
     .cards { grid-template-columns: repeat(2,1fr); }
 }
@@ -260,15 +277,6 @@ th {
     .card { padding: 15px; }
     .card .number { font-size: 24px; }
 }
-
-    /* SUPER ADMIN TAB NAVIGATION */
-.tab-panel {
-    display: none;
-}
-
-.tab-panel.active {
-    display: block;
-}
 </style>
 </head>
 
@@ -284,49 +292,48 @@ th {
     </div>
 
     <nav class="menu">
-    <a href="#dashboard" class="active"
-       onclick="showSection('dashboard', this); return false;">
-       🏠 Dashboard
-    </a>
+        <a href="#dashboard" class="active"
+           onclick="showSection('dashboard', this); return false;">
+           🏠 Dashboard
+        </a>
 
-    <a href="#applications"
-       onclick="showSection('applications', this); return false;">
-       📝 Farm Applications
-    </a>
+        <a href="#applications"
+           onclick="showSection('applications', this); return false;">
+           📝 Farm Applications
+        </a>
 
-    <a href="#farms"
-       onclick="showSection('farms', this); return false;">
-       🏞 Farm Management
-    </a>
+        <a href="#farms"
+           onclick="showSection('farms', this); return false;">
+           🏞 Farm Management
+        </a>
 
-    <a href="#owners"
-       onclick="showSection('owners', this); return false;">
-       👥 Farm Owners
-    </a>
+        <a href="#owners"
+           onclick="showSection('owners', this); return false;">
+           👥 Farm Owners
+        </a>
 
-    <a href="#subscriptions"
-       onclick="showSection('subscriptions', this); return false;">
-       📋 Subscriptions
-    </a>
+        <a href="#subscriptions"
+           onclick="showSection('subscriptions', this); return false;">
+           📋 Subscriptions
+        </a>
 
-    <a href="#payments"
-       onclick="showSection('payments', this); return false;">
-       💳 Payments
-    </a>
+        <a href="#payments"
+           onclick="showSection('payments', this); return false;">
+           💳 Payments
+        </a>
 
-    <a href="#reports"
-       onclick="showSection('reports', this); return false;">
-       📊 Reports
-    </a>
+        <a href="#reports"
+           onclick="showSection('reports', this); return false;">
+           📊 Reports
+        </a>
 
-    <a href="#settings"
-       onclick="showSection('settings', this); return false;">
-       ⚙️ Platform Settings
-    </a>
+        <a href="#settings"
+           onclick="showSection('settings', this); return false;">
+           ⚙️ Platform Settings
+        </a>
 
-    <a href="dashboard.html">🐟 My Farm Dashboard</a>
-</nav>
-    
+        <a href="dashboard.html">🐟 My Farm Dashboard</a>
+    </nav>
 </aside>
 
 <main class="main">
@@ -338,38 +345,41 @@ th {
 
 <div class="content">
 
+    <!-- DASHBOARD TAB -->
     <div id="dashboard" class="tab-panel active">
-    <div class="welcome">
-        <h2>Welcome to AquaFarm ERP</h2>
-        <p>Platform Super Admin Control Panel</p>
-        <p id="adminEmail" style="margin-top:10px;"></p>
+
+        <div class="welcome">
+            <h2>Welcome to AquaFarm ERP</h2>
+            <p>Platform Super Admin Control Panel</p>
+            <p id="adminEmail" style="margin-top:10px;"></p>
+        </div>
+
+        <div class="cards">
+            <div class="card">
+                <div class="label">Total Farms</div>
+                <div class="number" id="totalFarms">-</div>
+            </div>
+
+            <div class="card">
+                <div class="label">Active Farms</div>
+                <div class="number" id="activeFarms">-</div>
+            </div>
+
+            <div class="card inactive">
+                <div class="label">Inactive Farms</div>
+                <div class="number" id="inactiveFarms">-</div>
+            </div>
+
+            <div class="card pending">
+                <div class="label">Farm Owners</div>
+                <div class="number" id="totalOwners">-</div>
+            </div>
+        </div>
     </div>
 
-    <!-- DASHBOARD CARDS -->
-    <div class="cards">
-        <div class="card">
-            <div class="label">Total Farms</div>
-            <div class="number" id="totalFarms">-</div>
-        </div>
+    <!-- FARM APPLICATIONS TAB -->
+    <div class="section tab-panel" id="applications">
 
-        <div class="card">
-            <div class="label">Active Farms</div>
-            <div class="number" id="activeFarms">-</div>
-        </div>
-
-        <div class="card inactive">
-            <div class="label">Inactive Farms</div>
-            <div class="number" id="inactiveFarms">-</div>
-        </div>
-
-        <div class="card pending">
-            <div class="label">Farm Owners</div>
-            <div class="number" id="totalOwners">-</div>
-        </div>
-    </div>
-
-    <!-- FARM APPLICATIONS -->
-    <div class="section" id="applications">
         <div class="section-header">
             <div>
                 <h3>📝 Farm Registration Applications</h3>
@@ -412,49 +422,45 @@ th {
         <p id="applicationMessage"></p>
     </div>
 
-    <!-- FARM MANAGEMENT -->
-    <div class="section" id="farms">
+    <!-- FARM MANAGEMENT TAB -->
+    <div class="section tab-panel" id="farms">
+
         <div class="section-header">
-
-            <!-- INVITE FARM OWNER -->
-            <div style="background:#f0fdf4;padding:20px;border-radius:10px;margin-bottom:22px;width:100%;">
-                <h3 style="margin-bottom:15px;">✉️ Invite New Farm Owner</h3>
-
-                <form id="inviteOwnerForm">
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
-
-                        <select id="inviteFarmId" required
-                            style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:6px;">
-                            <option value="">Select Farm</option>
-                        </select>
-
-                        <input id="ownerName" type="text"
-                            placeholder="Owner Full Name" required
-                            style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:6px;">
-
-                        <input id="ownerEmail" type="email"
-                            placeholder="Owner Email Address" required
-                            style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:6px;">
-
-                        <input id="ownerPhone" type="text"
-                            placeholder="Owner Phone Number"
-                            style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:6px;">
-                    </div>
-
-                    <button type="submit" class="refresh"
-                        id="inviteOwnerBtn" style="margin-top:15px;">
-                        Send Invitation
-                    </button>
-                </form>
-
-                <p id="inviteMessage"></p>
-            </div>
-
             <h3>Farm Management</h3>
 
             <button class="refresh" onclick="loadFarms()">
                 ↻ Refresh Farms
             </button>
+        </div>
+
+        <!-- INVITE FARM OWNER -->
+        <div style="background:#f0fdf4;padding:20px;border-radius:10px;margin-bottom:22px;width:100%;">
+            <h3 style="margin-bottom:15px;">✉️ Invite New Farm Owner</h3>
+
+            <form id="inviteOwnerForm">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+
+                    <select id="inviteFarmId" required>
+                        <option value="">Select Farm</option>
+                    </select>
+
+                    <input id="ownerName" type="text"
+                        placeholder="Owner Full Name" required>
+
+                    <input id="ownerEmail" type="email"
+                        placeholder="Owner Email Address" required>
+
+                    <input id="ownerPhone" type="text"
+                        placeholder="Owner Phone Number">
+                </div>
+
+                <button type="submit" class="refresh"
+                    id="inviteOwnerBtn" style="margin-top:15px;">
+                    Send Invitation
+                </button>
+            </form>
+
+            <p id="inviteMessage"></p>
         </div>
 
         <!-- CREATE NEW FARM -->
@@ -489,6 +495,7 @@ th {
             <p id="createFarmMessage"></p>
         </div>
 
+        <!-- FARM LIST -->
         <div class="table-wrap">
             <table>
                 <thead>
@@ -516,8 +523,9 @@ th {
         <p id="message"></p>
     </div>
 
-    <!-- FARM OWNERS -->
-    <div class="section" id="owners">
+    <!-- FARM OWNERS TAB -->
+    <div class="section tab-panel" id="owners">
+
         <div class="section-header">
             <h3>Farm Owner Information</h3>
 
@@ -553,29 +561,32 @@ th {
         <p id="ownerMessage"></p>
     </div>
 
-    <!-- OTHER MODULES -->
-    <div class="section" id="subscriptions">
+    <!-- SUBSCRIPTIONS TAB -->
+    <div class="section tab-panel" id="subscriptions">
         <h3>Subscription Management</h3>
         <p style="margin-top:12px;color:#64748b;font-size:14px;">
             Monthly, Half-Yearly and Yearly subscription management will be developed here.
         </p>
     </div>
 
-    <div class="section" id="payments">
+    <!-- PAYMENTS TAB -->
+    <div class="section tab-panel" id="payments">
         <h3>Payment Management</h3>
         <p style="margin-top:12px;color:#64748b;font-size:14px;">
             bKash and Nagad payment management will be developed here.
         </p>
     </div>
 
-    <div class="section" id="reports">
+    <!-- REPORTS TAB -->
+    <div class="section tab-panel" id="reports">
         <h3>Platform Reports</h3>
         <p style="margin-top:12px;color:#64748b;font-size:14px;">
             Platform reports will be developed here.
         </p>
     </div>
 
-    <div class="section" id="settings">
+    <!-- SETTINGS TAB -->
+    <div class="section tab-panel" id="settings">
         <h3>Platform Settings</h3>
         <p style="margin-top:12px;color:#64748b;font-size:14px;">
             Platform settings will be developed here.
@@ -595,6 +606,7 @@ th {
 // ===================================
 // SUPABASE CONFIGURATION
 // ===================================
+
 const SUPABASE_URL =
 "https://qjutiprfupdgyvblzvlc.supabase.co";
 
@@ -606,9 +618,11 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_ANON_KEY
 );
 
+
 // ===================================
 // CHECK PLATFORM ADMIN ACCESS
 // ===================================
+
 async function checkPlatformAdmin() {
 
     const { data: sessionData, error: sessionError } =
@@ -641,9 +655,11 @@ async function checkPlatformAdmin() {
     return true;
 }
 
+
 // ===================================
 // LOAD FARM APPLICATIONS
 // ===================================
+
 async function loadApplications() {
 
     const table = document.getElementById("applicationTable");
@@ -735,9 +751,11 @@ async function loadApplications() {
     }
 }
 
+
 // ===================================
 // APPROVE / REJECT APPLICATION
 // ===================================
+
 async function reviewApplication(applicationId, action) {
 
     let rejectionReason = "";
@@ -847,13 +865,14 @@ async function reviewApplication(applicationId, action) {
             "error";
 
         await loadApplications();
-
     }
 }
+
 
 // ===================================
 // CREATE NEW FARM
 // ===================================
+
 document.getElementById("createFarmForm")
 .addEventListener("submit", async function(e) {
 
@@ -902,9 +921,11 @@ document.getElementById("createFarmForm")
     }
 });
 
+
 // ===================================
 // LOAD ALL FARMS
 // ===================================
+
 async function loadFarms() {
 
     const message = document.getElementById("message");
@@ -1038,9 +1059,11 @@ async function loadFarms() {
     }
 }
 
+
 // ===================================
 // INVITE NEW FARM OWNER
 // ===================================
+
 document.getElementById("inviteOwnerForm")
 .addEventListener("submit", async function(e) {
 
@@ -1114,9 +1137,11 @@ document.getElementById("inviteOwnerForm")
     }
 });
 
+
 // ===================================
 // LOAD FARM OWNERS
 // ===================================
+
 async function loadFarmOwners() {
 
     const ownerTable = document.getElementById("ownerTable");
@@ -1204,9 +1229,11 @@ async function loadFarmOwners() {
     }
 }
 
+
 // ===================================
 // HTML SAFE DISPLAY
 // ===================================
+
 function escapeHTML(value) {
 
     return String(value ?? "").replace(/[&<>"']/g, function(char) {
@@ -1221,9 +1248,11 @@ function escapeHTML(value) {
     });
 }
 
+
 // ===================================
 // LOGOUT
 // ===================================
+
 async function logout() {
 
     const { error } =
@@ -1237,9 +1266,11 @@ async function logout() {
     window.location.replace("index.html");
 }
 
+
 // ===================================
 // EDIT FARM INFORMATION
 // ===================================
+
 async function editFarm(farmId) {
 
     try {
@@ -1292,9 +1323,11 @@ async function editFarm(farmId) {
     }
 }
 
+
 // ===================================
 // ACTIVATE / DEACTIVATE FARM
 // ===================================
+
 async function toggleFarmStatus(farmId, currentStatus) {
 
     const newStatus = currentStatus === "active"
@@ -1344,21 +1377,26 @@ async function toggleFarmStatus(farmId, currentStatus) {
     }
 }
 
-/* ===================================
-   SUPER ADMIN TAB NAVIGATION
-=================================== */
+
+// ===================================
+// SUPER ADMIN TAB NAVIGATION
+// ===================================
+
 function showSection(sectionId, clickedLink) {
 
+    // Hide all tab panels
     document.querySelectorAll(".tab-panel").forEach(panel => {
         panel.classList.remove("active");
     });
 
+    // Show selected tab only
     const selectedPanel = document.getElementById(sectionId);
 
     if (selectedPanel) {
         selectedPanel.classList.add("active");
     }
 
+    // Update active menu item
     document.querySelectorAll(".menu a").forEach(link => {
         link.classList.remove("active");
     });
@@ -1373,10 +1411,11 @@ function showSection(sectionId, clickedLink) {
     });
 }
 
-    
+
 // ===================================
 // START DASHBOARD
 // ===================================
+
 async function initializeDashboard() {
 
     try {
@@ -1394,6 +1433,8 @@ async function initializeDashboard() {
     } catch (error) {
 
         console.error(error);
+
+        document.body.style.visibility = "visible";
 
         document.getElementById("message").innerText =
             "Dashboard Error: " + error.message;
