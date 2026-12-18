@@ -562,12 +562,161 @@ th {
     </div>
 
     <!-- SUBSCRIPTIONS TAB -->
-    <div class="section tab-panel" id="subscriptions">
-        <h3>Subscription Management</h3>
-        <p style="margin-top:12px;color:#64748b;font-size:14px;">
-            Monthly, Half-Yearly and Yearly subscription management will be developed here.
-        </p>
+<div class="section tab-panel" id="subscriptions">
+
+    <h3>Subscription Management</h3>
+    <p style="margin:8px 0 20px;color:#64748b;font-size:14px;">
+        Manage Monthly, Half-Yearly and Yearly Farm Subscriptions.
+    </p>
+
+    <div class="card">
+        <h3 id="subscriptionFormTitle">Create New Subscription</h3>
+
+        <form id="subscriptionForm">
+
+            <input type="hidden" id="subscriptionId">
+
+            <div class="form-group">
+                <label> Select Farm *</label>
+                <select id="subscriptionFarmId" required>
+                    <option value="">Select Farm</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Subscription Plan *</label>
+                <select id="subscriptionPlan" required>
+                    <option value="Free">Free</option>
+                    <option value="Basic">Basic</option>
+                    <option value="Standard">Standard</option>
+                    <option value="Premium">Premium</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Billing Cycle *</label>
+                <select id="subscriptionBillingCycle" required>
+                    <option value="Monthly">Monthly</option>
+                    <option value="Half-Yearly">Half-Yearly</option>
+                    <option value="Yearly">Yearly</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Subscription Amount *</label>
+                <input type="number" id="subscriptionAmount"
+                       min="0" step="0.01" value="0" required>
+            </div>
+
+            <div class="form-group">
+                <label>Start Date *</label>
+                <input type="date" id="subscriptionStartDate" required>
+            </div>
+
+            <div class="form-group">
+                <label>End Date</label>
+                <input type="date" id="subscriptionEndDate">
+            </div>
+
+            <div class="form-group">
+                <label>Payment Status *</label>
+                <select id="subscriptionPaymentStatus" required>
+                    <option value="Unpaid">Unpaid</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Failed">Failed</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Subscription Status *</label>
+                <select id="subscriptionStatus" required>
+                    <option value="Active">Active</option>
+                    <option value="Expired">Expired</option>
+                    <option value="Suspended">Suspended</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Payment Method</label>
+                <select id="subscriptionPaymentMethod">
+                    <option value="">Select Payment Method</option>
+                    <option value="bKash">bKash</option>
+                    <option value="Nagad">Nagad</option>
+                    <option value="Bank">Bank</option>
+                    <option value="Cash">Cash</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Transaction Reference</label>
+                <input type="text" id="subscriptionTransactionReference"
+                       placeholder="Enter Transaction ID">
+            </div>
+
+            <div class="form-group">
+                <label>Notes</label>
+                <textarea id="subscriptionNotes"
+                          rows="3"
+                          placeholder="Additional information"></textarea>
+            </div>
+
+            <button type="submit" id="subscriptionSaveButton">
+                Save Subscription
+            </button>
+
+            <button type="button"
+                    onclick="resetSubscriptionForm()"
+                    style="background:#64748b;margin-left:8px;">
+                Clear
+            </button>
+
+            <div id="subscriptionMessage"
+                 style="margin-top:12px;"></div>
+
+        </form>
     </div>
+
+    <div class="card" style="margin-top:25px;">
+
+        <h3>Farm Subscription List</h3>
+
+        <div style="overflow-x:auto;margin-top:15px;">
+
+            <table style="width:100%;border-collapse:collapse;min-width:1000px;">
+
+                <thead>
+                    <tr>
+                        <th>Farm</th>
+                        <th>Plan</th>
+                        <th>Billing Cycle</th>
+                        <th>Amount</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="subscriptionTableBody">
+                    <tr>
+                        <td colspan="9" style="text-align:center;">
+                            Loading subscriptions...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+    
 
     <!-- PAYMENTS TAB -->
     <div class="section tab-panel" id="payments">
@@ -948,6 +1097,35 @@ async function loadFarms() {
 
         const farmList = farms || [];
 
+
+        // Populate Farm Selection for Subscription
+        const subscriptionFarmSelect =
+            document.getElementById("subscriptionFarmId");
+
+        if (subscriptionFarmSelect) {
+
+            const selectedSubscriptionFarmId =
+                subscriptionFarmSelect.value;
+
+            subscriptionFarmSelect.innerHTML =
+                '<option value="">Select Farm</option>' +
+                farmList.map(farm =>
+                    `<option value="${escapeHTML(farm.id)}">
+                        ${escapeHTML(farm.farm_code)} - ${escapeHTML(farm.farm_name)}
+                    </option>`
+                ).join("");
+
+            if (
+                selectedSubscriptionFarmId &&
+                farmList.some(farm => farm.id === selectedSubscriptionFarmId)
+            ) {
+                subscriptionFarmSelect.value =
+                    selectedSubscriptionFarmId;
+            }
+        }
+
+
+        
         // Populate Farm Selection for Owner Invitation
         const farmSelect = document.getElementById("inviteFarmId");
 
@@ -1411,7 +1589,297 @@ function showSection(sectionId, clickedLink) {
     });
 }
 
+// ==========================================
+// SUBSCRIPTION MANAGEMENT
+// ==========================================
 
+async function loadSubscriptions() {
+
+    const tbody = document.getElementById("subscriptionTableBody");
+
+    if (!tbody) return;
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="9" style="text-align:center;">Loading...</td>
+        </tr>
+    `;
+
+    try {
+
+        const { data: subscriptions, error } = await supabaseClient
+            .from("farm_subscriptions")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        const { data: farms, error: farmError } = await supabaseClient
+            .from("farms")
+            .select("id, farm_code, farm_name");
+
+        if (farmError) throw farmError;
+
+        const farmMap = {};
+
+        (farms || []).forEach(farm => {
+            farmMap[farm.id] = farm;
+        });
+
+        if (!subscriptions || subscriptions.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="9" style="text-align:center;">
+                        No subscriptions found.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = subscriptions.map(item => {
+
+            const farm = farmMap[item.farm_id];
+            const farmName = farm
+                ? `${farm.farm_code} - ${farm.farm_name}`
+                : "Unknown Farm";
+
+            return `
+                <tr>
+                    <td>${escapeHTML(farmName)}</td>
+                    <td>${escapeHTML(item.plan_name)}</td>
+                    <td>${escapeHTML(item.billing_cycle)}</td>
+                    <td>${Number(item.amount).toFixed(2)}</td>
+                    <td>${escapeHTML(item.start_date || "")}</td>
+                    <td>${escapeHTML(item.end_date || "-")}</td>
+                    <td>${escapeHTML(item.payment_status)}</td>
+                    <td>${escapeHTML(item.subscription_status)}</td>
+                    <td>
+                        <button type="button"
+                            onclick="editSubscription('${item.id}')">
+                            Edit
+                        </button>
+
+                        <button type="button"
+                            onclick="deleteSubscription('${item.id}')"
+                            style="background:#dc2626;">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            `;
+
+        }).join("");
+
+    } catch (error) {
+
+        console.error("Subscription loading error:", error);
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="9" style="text-align:center;color:red;">
+                    Failed to load subscriptions: ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+    }
+}
+
+
+// SAVE OR UPDATE SUBSCRIPTION
+
+document.getElementById("subscriptionForm")
+    .addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const message = document.getElementById("subscriptionMessage");
+    const saveButton = document.getElementById("subscriptionSaveButton");
+
+    const subscriptionId =
+        document.getElementById("subscriptionId").value;
+
+    const subscriptionData = {
+
+        farm_id: document.getElementById("subscriptionFarmId").value,
+
+        plan_name: document.getElementById("subscriptionPlan").value,
+
+        billing_cycle: document.getElementById("subscriptionBillingCycle").value,
+
+        amount: Number(document.getElementById("subscriptionAmount").value),
+
+        start_date: document.getElementById("subscriptionStartDate").value,
+
+        end_date:
+            document.getElementById("subscriptionEndDate").value || null,
+
+        payment_status:
+            document.getElementById("subscriptionPaymentStatus").value,
+
+        subscription_status:
+            document.getElementById("subscriptionStatus").value,
+
+        payment_method:
+            document.getElementById("subscriptionPaymentMethod").value || null,
+
+        transaction_reference:
+            document.getElementById("subscriptionTransactionReference").value.trim() || null,
+
+        notes:
+            document.getElementById("subscriptionNotes").value.trim() || null,
+
+        updated_at: new Date().toISOString()
+    };
+
+    if (!subscriptionData.farm_id) {
+        message.textContent = "Please select a farm.";
+        message.style.color = "red";
+        return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+    message.textContent = "";
+
+    try {
+
+        let result;
+
+        if (subscriptionId) {
+
+            result = await supabaseClient
+                .from("farm_subscriptions")
+                .update(subscriptionData)
+                .eq("id", subscriptionId);
+
+        } else {
+
+            delete subscriptionData.updated_at;
+
+            result = await supabaseClient
+                .from("farm_subscriptions")
+                .insert([subscriptionData]);
+        }
+
+        if (result.error) throw result.error;
+
+        message.textContent = "Subscription saved successfully.";
+        message.style.color = "green";
+
+        resetSubscriptionForm();
+
+        await loadSubscriptions();
+
+    } catch (error) {
+
+        console.error("Subscription save error:", error);
+
+        message.textContent = "Error: " + error.message;
+        message.style.color = "red";
+
+    } finally {
+
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Subscription";
+    }
+
+});
+
+
+// EDIT SUBSCRIPTION
+
+async function editSubscription(id) {
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("farm_subscriptions")
+            .select("*")
+            .eq("id", id)
+            .single();
+
+        if (error) throw error;
+
+        document.getElementById("subscriptionId").value = data.id;
+        document.getElementById("subscriptionFarmId").value = data.farm_id;
+        document.getElementById("subscriptionPlan").value = data.plan_name;
+        document.getElementById("subscriptionBillingCycle").value = data.billing_cycle;
+        document.getElementById("subscriptionAmount").value = data.amount;
+        document.getElementById("subscriptionStartDate").value = data.start_date;
+        document.getElementById("subscriptionEndDate").value = data.end_date || "";
+        document.getElementById("subscriptionPaymentStatus").value = data.payment_status;
+        document.getElementById("subscriptionStatus").value = data.subscription_status;
+        document.getElementById("subscriptionPaymentMethod").value = data.payment_method || "";
+        document.getElementById("subscriptionTransactionReference").value = data.transaction_reference || "";
+        document.getElementById("subscriptionNotes").value = data.notes || "";
+
+        document.getElementById("subscriptionFormTitle").textContent =
+            "Edit Subscription";
+
+        document.getElementById("subscriptionSaveButton").textContent =
+            "Update Subscription";
+
+        document.getElementById("subscriptions").scrollIntoView({
+            behavior: "smooth"
+        });
+
+    } catch (error) {
+
+        alert("Unable to load subscription: " + error.message);
+    }
+}
+
+
+// DELETE SUBSCRIPTION
+
+async function deleteSubscription(id) {
+
+    if (!confirm("Are you sure you want to delete this subscription?")) {
+        return;
+    }
+
+    try {
+
+        const { error } = await supabaseClient
+            .from("farm_subscriptions")
+            .delete()
+            .eq("id", id);
+
+        if (error) throw error;
+
+        alert("Subscription deleted successfully.");
+
+        await loadSubscriptions();
+
+    } catch (error) {
+
+        alert("Delete failed: " + error.message);
+    }
+}
+
+
+// RESET SUBSCRIPTION FORM
+
+function resetSubscriptionForm() {
+
+    document.getElementById("subscriptionForm").reset();
+
+    document.getElementById("subscriptionId").value = "";
+
+    document.getElementById("subscriptionFormTitle").textContent =
+        "Create New Subscription";
+
+    document.getElementById("subscriptionSaveButton").textContent =
+        "Save Subscription";
+
+    document.getElementById("subscriptionStartDate").value =
+        new Date().toISOString().slice(0, 10);
+
+    document.getElementById("subscriptionMessage").textContent = "";
+}
+
+    
 // ===================================
 // START DASHBOARD
 // ===================================
