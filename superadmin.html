@@ -15,6 +15,7 @@
 body {
     background: #f1f5f9;
     color: #1e293b;
+    visibility: hidden;
 }
 .layout {
     display: flex;
@@ -529,15 +530,13 @@ async function checkPlatformAdmin() {
         await supabaseClient.rpc("is_platform_admin");
     if (adminError) throw adminError;
     if (isAdmin !== true) {
-        document.getElementById("message").innerText =
-            "Access Denied: Platform Super Admin permission required.";
-        document.getElementById("message").className = "error";
-        document.getElementById("farmTable").innerHTML =
-            '<tr><td colspan="6">You do not have permission to view this page.</td></tr>';
-        document.getElementById("ownerTable").innerHTML =
-            '<tr><td colspan="7">You do not have permission to view this page.</td></tr>';
+        window.location.replace("index.html");
         return false;
     }
+
+    // Admin verification successful
+    document.body.style.visibility = "visible";
+
     return true;
 }
 
