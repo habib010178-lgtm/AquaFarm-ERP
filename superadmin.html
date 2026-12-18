@@ -412,7 +412,56 @@ th {
     }
 }
 
+/* COMPACT SUBSCRIPTION FORM - 4 COLUMNS */
 
+#subscriptions #subscriptionForm {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px 16px;
+}
+
+#subscriptions #subscriptionForm .form-group {
+    gap: 5px;
+}
+
+#subscriptions #subscriptionForm label {
+    font-size: 12px;
+}
+
+#subscriptions #subscriptionForm input,
+#subscriptions #subscriptionForm select {
+    min-height: 37px;
+    height: 37px;
+    padding: 7px 9px;
+    font-size: 12px;
+}
+
+#subscriptions #subscriptionForm textarea {
+    min-height: 65px;
+    font-size: 12px;
+}
+
+#subscriptions #subscriptionForm button {
+    min-height: 38px;
+    padding: 8px 17px;
+    font-size: 13px;
+}
+
+#subscriptions #subscriptionForm button[type="submit"],
+#subscriptions #subscriptionForm button[type="button"] {
+    grid-column: span 2;
+}
+
+@media (max-width: 1000px) {
+    #subscriptions #subscriptionForm {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    #subscriptions #subscriptionForm {
+        grid-template-columns: 1fr;
+    }
+}
    
 </style>
 </head>
