@@ -2079,11 +2079,11 @@ async function initializeDashboard() {
         if (!isAdmin) return;
 
         await Promise.all([
-            loadApplications(),
-            loadFarms(),
-            loadFarmOwners()
-        ]);
-
+    loadApplications(),
+    loadFarms(),
+    loadFarmOwners(),
+    loadSubscriptions()
+]);
     } catch (error) {
 
         console.error(error);
