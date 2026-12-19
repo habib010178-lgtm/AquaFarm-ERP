@@ -749,6 +749,42 @@ body.innerHTML=html||`<tr><td class="empty" colspan="5">No journal records found
 }
 
 /* MONTHLY EXPENSE AND INCOME VOUCHERS */
+
+ async function viewOriginalVoucherByEntryId(entryId){
+
+const attachments=(data.transaction_attachments||[]).filter(a=>
+ String(a.transaction_id)===String(entryId)&&
+ String(a.module_name)==="income"
+);
+
+if(!attachments.length){
+ alert("No original voucher uploaded for this transaction.");
+ return;
+}
+
+const file=attachments[0];
+
+const newTab=window.open("about:blank","_blank");
+
+if(!newTab){
+ alert("Please allow pop-ups to view the original voucher.");
+ return;
+}
+
+const {data:urlData,error}=await supabaseClient.storage
+ .from("aquafarm-vouchers")
+ .createSignedUrl(file.file_path,3600);
+
+if(error||!urlData?.signedUrl){
+ newTab.close();
+ alert("Original voucher could not be opened.");
+ return;
+}
+
+newTab.location.href=urlData.signedUrl;
+
+}
+ 
 function renderVoucherGroups(type){
 
 const target=document.getElementById(type+"VoucherBody");
@@ -811,6 +847,7 @@ journals.forEach(j=>{
  const total=items.reduce((s,x)=>s+x.amount,0);
 
  groups[key].push({
+  id:j.id
   date:j.voucher_date,
   no:j.voucher_no||"—",
   type:j.voucher_type||"—",
