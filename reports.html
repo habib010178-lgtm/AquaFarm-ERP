@@ -764,11 +764,17 @@ const relevant=ls.filter(l=>String(accounts.get(l.account_id)?.account_type||"")
 if(!relevant.length)return;
 const key=String(j.voucher_date||"").slice(0,7)||"Undated";
 if(!groups[key])groups[key]=[];
-const detail=relevant.map(l=>{
-const a=accounts.get(l.account_id)||{};
-const amount=accountAmount(l,a);
-return `${esc(a.account_name||a.account_code||"Account")}: ${money(amount)}`;
-}).join("<br>");
+const items=relevant.map(l=>{
+  const a=accounts.get(l.account_id)||{};
+  return {
+   name:a.account_name||a.account_code||"Account",
+   amount:accountAmount(l,a)
+  };
+});
+
+const detail=items.map(x=>
+ `${esc(x.name)}: ${money(x.amount)}`
+).join("<br>");
 const total=relevant.reduce((s,l)=>s+accountAmount(l,accounts.get(l.account_id)||{}),0);
 groups[key].push({date:j.voucher_date,no:j.voucher_no||"—",type:j.voucher_type||"—",description:j.description||"—",detail,total});
 });
