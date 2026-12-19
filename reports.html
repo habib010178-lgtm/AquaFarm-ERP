@@ -365,8 +365,11 @@ body.printing .section.active .panel.print-target{display:block!important}
 <div class="panel medium-report print-target" id="printSalesInvoice">
 <h2>Sales Invoice Report</h2>
 <div class="print-button-row no-print"><button class="btn-light" onclick="printReport('printSalesInvoice')">🖨 Print Invoices</button></div>
-<div class="table-wrap"><table><thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Status</th><th class="num">Grand Total</th><th class="num">Paid</th><th class="num">Due</th></tr></thead><tbody id="salesBody"></tbody></table></div>
+
+ 
+ <div class="table-wrap"><table><thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Status</th><th class="num">Grand Total</th><th class="num">Paid</th><th class="num">Due</th><th>Action</th></tr></thead><tbody id="salesBody"></tbody></table></div>
 </div>
+ 
 <div class="panel print-target" id="printMonthlySales">
 <div class="report-head"><h2>Monthly Sales Report</h2><div class="report-controls"><div class="field"><label for="salesYear">Report Year</label><select id="salesYear" onchange="renderMonthlySales()"></select></div></div></div>
 <div class="print-button-row no-print"><button class="btn-light" onclick="printReport('printMonthlySales')">🖨 Print Monthly Sales</button></div>
@@ -750,7 +753,7 @@ body.innerHTML=html||`<tr><td class="empty" colspan="5">No journal records found
 
 /* MONTHLY EXPENSE AND INCOME VOUCHERS */
 
- async function viewOriginalVoucherByEntryId(entryId){
+async function viewOriginalVoucherByEntryId(entryId){
 
 const attachments=(data.transaction_attachments||[]).filter(a=>
  String(a.transaction_id)===String(entryId)&&
@@ -762,7 +765,27 @@ if(!attachments.length){
  return;
 }
 
-const file=attachments[0];
+let selectedFile;
+
+if(attachments.length===1){
+ selectedFile=attachments[0];
+}else{
+ const choice=prompt(
+  "Enter file number to open:\n\n"+
+  attachments.map((f,i)=>(i+1)+". "+f.file_name).join("\n")
+ );
+
+ if(choice===null)return;
+
+ const index=Number(choice)-1;
+
+ if(!Number.isInteger(index)||index<0||index>=attachments.length){
+  alert("Invalid selection.");
+  return;
+ }
+
+ selectedFile=attachments[index];
+}
 
 const newTab=window.open("about:blank","_blank");
 
@@ -773,7 +796,7 @@ if(!newTab){
 
 const {data:urlData,error}=await supabaseClient.storage
  .from("aquafarm-vouchers")
- .createSignedUrl(file.file_path,3600);
+ .createSignedUrl(selectedFile.file_path,3600);
 
 if(error||!urlData?.signedUrl){
  newTab.close();
@@ -784,6 +807,63 @@ if(error||!urlData?.signedUrl){
 newTab.location.href=urlData.signedUrl;
 
 }
+
+
+ async function viewOriginalSaleVouchers(saleId){
+
+const attachments=(data.transaction_attachments||[]).filter(a=>
+ String(a.transaction_id)===String(saleId)&&
+ String(a.module_name)==="sales"
+);
+
+if(!attachments.length){
+ alert("No voucher or receipt attached to this sale.");
+ return;
+}
+
+let selectedFile;
+
+if(attachments.length===1){
+ selectedFile=attachments[0];
+}else{
+ const choice=prompt(
+  "Enter file number to open:\n\n"+
+  attachments.map((f,i)=>(i+1)+". "+f.file_name).join("\n")
+ );
+
+ if(choice===null)return;
+
+ const index=Number(choice)-1;
+
+ if(!Number.isInteger(index)||index<0||index>=attachments.length){
+  alert("Invalid selection.");
+  return;
+ }
+
+ selectedFile=attachments[index];
+}
+
+const newTab=window.open("about:blank","_blank");
+
+if(!newTab){
+ alert("Please allow pop-ups to view the original voucher.");
+ return;
+}
+
+const {data:urlData,error}=await supabaseClient.storage
+ .from("aquafarm-vouchers")
+ .createSignedUrl(selectedFile.file_path,3600);
+
+if(error||!urlData?.signedUrl){
+ newTab.close();
+ alert("Original voucher could not be opened.");
+ return;
+}
+
+newTab.location.href=urlData.signedUrl;
+
+}
+
  
 function renderVoucherGroups(type){
 
