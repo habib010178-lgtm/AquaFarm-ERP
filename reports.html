@@ -569,7 +569,7 @@ if(loadErrors.length)console.warn("Report warnings:",loadErrors);
 
 async function loadData(){
 loadErrors=[];
-const names=["ponds","fish_batches","cash_bank_accounts","chart_of_accounts","journal_entries","journal_entry_lines","sales","sale_items","sale_payments","feed_purchases","feed_products"];
+const names=["ponds","fish_batches","cash_bank_accounts","chart_of_accounts","journal_entries","journal_entry_lines","sales","sale_items","sale_payments","feed_purchases","feed_products","transaction_attachments"];
 const results=await Promise.all(names.map(t=>getTable(t)));
 data={};names.forEach((t,i)=>data[t]=results[i]);
 const batchIds=data.fish_batches.map(x=>x.id);
