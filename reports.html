@@ -783,41 +783,10 @@ if(!keys.length){target.innerHTML='<p class="empty">No posted '+(type==="expense
 target.innerHTML=keys.map(key=>{
 groups[key].sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
 const monthName=key==="Undated"?"Undated":MONTHS[Number(key.slice(5,7))-1]+" "+key.slice(0,4);
-return `<div class="voucher-month">${esc(monthName)}</div>
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Date</th>
-<th>Voucher No.</th>
-<th>Voucher Type</th>
-<th>Description</th>
-<th>Account Details</th>
-<th class="num">Total (৳)</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-${groups[key].map(v=>{
- const voucherId=type+"_"+(++window.reportVoucherCounter);
- window.reportVoucherRecords[voucherId]={
-  ...v,
-  category:type==="expense"?"Expense":"Income",
-  items:v.items||[]
- };
- return `<tr>
- <td>${dateText(v.date)}</td>
- <td>${esc(v.no)}</td>
- <td>${esc(v.type)}</td>
- <td style="white-space:normal;text-align:left">${esc(v.description)}</td>
- <td style="white-space:normal;text-align:left">${v.detail}</td>
- <td class="num">${money(v.total)}</td>
- <td><button type="button" class="voucher-action" onclick="viewVoucherById('${voucherId}')">View</button></td>
- </tr>`;
-}).join("")}
-</tbody>
-</table>
-</div>`;
+return `<div class="voucher-month">${esc(monthName)}</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Voucher No.</th><th>Voucher Type</th><th>Description</th><th>Account Details</th><th class="num">Total (৳)</th></tr></thead><tbody>${groups[key].map(v=>`<tr><td>${dateText(v.date)}</td><td>${esc(v.no)}</td><td>${esc(v.type)}</td><td style="white-space:normal;text-align:left">${esc(v.description)}</td><td style="white-space:normal;text-align:left">${v.detail}</td><td class="num">${money(v.total)}</td></tr>`).join("")}</tbody></table></div>`;
+}).join("");
+} 
+ 
 /* ACCOUNT-WISE LEDGER */
 function prepareLedgerAccounts(){
 const el=document.getElementById("ledgerAccount"),old=el.value;
