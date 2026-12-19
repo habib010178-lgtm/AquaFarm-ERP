@@ -749,43 +749,151 @@ body.innerHTML=html||`<tr><td class="empty" colspan="5">No journal records found
 
 /* MONTHLY EXPENSE AND INCOME VOUCHERS */
 function renderVoucherGroups(type){
+
 const target=document.getElementById(type+"VoucherBody");
-const journals=(data.journal_entries||[]).filter(j=>String(j.status||"").toLowerCase()==="posted"&&inPeriod(j.voucher_date));
-const accounts=new Map((data.chart_of_accounts||[]).map(a=>[a.id,a]));
-const linesByEntry=new Map();
-(data.journal_entry_lines||[]).forEach(l=>{
-if(!linesByEntry.has(l.journal_entry_id))linesByEntry.set(l.journal_entry_id,[]);
-linesByEntry.get(l.journal_entry_id).push(l);
+
+window.reportVoucherRecords=window.reportVoucherRecords||{};
+
+Object.keys(window.reportVoucherRecords).forEach(id=>{
+ if(id.startsWith(type+"_")){
+  delete window.reportVoucherRecords[id];
+ }
 });
+
+let voucherIndex=0;
+
+const journals=(data.journal_entries||[]).filter(j=>
+ String(j.status||"").toLowerCase()==="posted"&&inPeriod(j.voucher_date)
+);
+
+const accounts=new Map(
+ (data.chart_of_accounts||[]).map(a=>[a.id,a])
+);
+
+const linesByEntry=new Map();
+
+(data.journal_entry_lines||[]).forEach(l=>{
+ if(!linesByEntry.has(l.journal_entry_id)){
+  linesByEntry.set(l.journal_entry_id,[]);
+ }
+ linesByEntry.get(l.journal_entry_id).push(l);
+});
+
 const groups={};
+
 journals.forEach(j=>{
-const ls=linesByEntry.get(j.id)||[];
-const relevant=ls.filter(l=>String(accounts.get(l.account_id)?.account_type||"").toLowerCase()===type);
-if(!relevant.length)return;
-const key=String(j.voucher_date||"").slice(0,7)||"Undated";
-if(!groups[key])groups[key]=[];
-const items=relevant.map(l=>{
+
+ const ls=linesByEntry.get(j.id)||[];
+
+ const relevant=ls.filter(l=>
+  String(accounts.get(l.account_id)?.account_type||"").toLowerCase()===type
+ );
+
+ if(!relevant.length)return;
+
+ const key=String(j.voucher_date||"").slice(0,7)||"Undated";
+
+ if(!groups[key])groups[key]=[];
+
+ const items=relevant.map(l=>{
   const a=accounts.get(l.account_id)||{};
   return {
    name:a.account_name||a.account_code||"Account",
    amount:accountAmount(l,a)
   };
+ });
+
+ const detail=items.map(x=>
+  `${esc(x.name)}: ${money(x.amount)}`
+ ).join("<br>");
+
+ const total=items.reduce((s,x)=>s+x.amount,0);
+
+ groups[key].push({
+  date:j.voucher_date,
+  no:j.voucher_no||"—",
+  type:j.voucher_type||"—",
+  description:j.description||"—",
+  detail,
+  total,
+  items
+ });
+
 });
 
-const detail=items.map(x=>
- `${esc(x.name)}: ${money(x.amount)}`
-).join("<br>");
-const total=relevant.reduce((s,l)=>s+accountAmount(l,accounts.get(l.account_id)||{}),0);
-groups[key].push({date:j.voucher_date,no:j.voucher_no||"—",type:j.voucher_type||"—",description:j.description||"—",detail,total});
-});
 const keys=Object.keys(groups).sort();
-if(!keys.length){target.innerHTML='<p class="empty">No posted '+(type==="expense"?"expense":"income")+' vouchers found in the selected date range.</p>';return;}
+
+if(!keys.length){
+ target.innerHTML='<p class="empty">No posted '+(type==="expense"?"expense":"income")+' vouchers found in the selected date range.</p>';
+ return;
+}
+
 target.innerHTML=keys.map(key=>{
-groups[key].sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
-const monthName=key==="Undated"?"Undated":MONTHS[Number(key.slice(5,7))-1]+" "+key.slice(0,4);
-return `<div class="voucher-month">${esc(monthName)}</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Voucher No.</th><th>Voucher Type</th><th>Description</th><th>Account Details</th><th class="num">Total (৳)</th></tr></thead><tbody>${groups[key].map(v=>`<tr><td>${dateText(v.date)}</td><td>${esc(v.no)}</td><td>${esc(v.type)}</td><td style="white-space:normal;text-align:left">${esc(v.description)}</td><td style="white-space:normal;text-align:left">${v.detail}</td><td class="num">${money(v.total)}</td></tr>`).join("")}</tbody></table></div>`;
+
+ groups[key].sort((a,b)=>
+  String(a.date||"").localeCompare(String(b.date||""))
+ );
+
+ const monthName=key==="Undated"
+  ?"Undated"
+  :MONTHS[Number(key.slice(5,7))-1]+" "+key.slice(0,4);
+
+ return `
+ <div class="voucher-month">${esc(monthName)}</div>
+
+ <div class="table-wrap">
+ <table>
+
+ <thead>
+ <tr>
+ <th>Date</th>
+ <th>Voucher No.</th>
+ <th>Voucher Type</th>
+ <th>Description</th>
+ <th>Account Details</th>
+ <th class="num">Total (৳)</th>
+ <th>Action</th>
+ </tr>
+ </thead>
+
+ <tbody>
+
+ ${groups[key].map(v=>{
+
+  const voucherId=type+"_"+(++voucherIndex);
+
+  window.reportVoucherRecords[voucherId]={
+   ...v,
+   category:type==="expense"?"Expense":"Income"
+  };
+
+  return `
+  <tr>
+   <td>${dateText(v.date)}</td>
+   <td>${esc(v.no)}</td>
+   <td>${esc(v.type)}</td>
+   <td style="white-space:normal;text-align:left">${esc(v.description)}</td>
+   <td style="white-space:normal;text-align:left">${v.detail}</td>
+   <td class="num">${money(v.total)}</td>
+   <td>
+    <button type="button" class="voucher-action"
+     onclick="viewVoucherById('${voucherId}')">
+     View
+    </button>
+   </td>
+  </tr>
+  `;
+
+ }).join("")}
+
+ </tbody>
+ </table>
+ </div>
+ `;
+
 }).join("");
-} 
+
+}
  
 /* ACCOUNT-WISE LEDGER */
 function prepareLedgerAccounts(){
