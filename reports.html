@@ -847,7 +847,7 @@ journals.forEach(j=>{
  const total=items.reduce((s,x)=>s+x.amount,0);
 
  groups[key].push({
-  id:j.id
+  id:j.id,
   date:j.voucher_date,
   no:j.voucher_no||"—",
   type:j.voucher_type||"—",
@@ -913,12 +913,22 @@ target.innerHTML=keys.map(key=>{
    <td style="white-space:normal;text-align:left">${esc(v.description)}</td>
    <td style="white-space:normal;text-align:left">${v.detail}</td>
    <td class="num">${money(v.total)}</td>
-   <td>
+  <td>
     <button type="button" class="voucher-action"
      onclick="viewVoucherById('${voucherId}')">
      View
     </button>
-   </td>
+
+    ${(data.transaction_attachments||[]).some(a=>
+      String(a.transaction_id)===String(v.id)&&
+      String(a.module_name)==="income"
+    ) ? `
+    <button type="button" class="voucher-action"
+     onclick="viewOriginalVoucherByEntryId('${v.id}')">
+     View Original
+    </button>
+    ` : ""}
+</td>
   </tr>
   `;
 
