@@ -588,63 +588,84 @@ async function initializeFarmSelection(){
 
         currentUserId = data.session.user.id;
 
+/* CHECK PLATFORM ADMIN */
 
-        /* LOAD ACTIVE MEMBERSHIPS */
+        const { data: isPlatformAdmin, error: adminError } =
+            await supabaseClient.rpc("is_platform_admin");
 
-        const {data:memberships,error:memberError} =
-            await supabaseClient
+        if (adminError) throw adminError;
 
-            .from("farm_members")
 
-            .select("farm_id,role")
+        if (isPlatformAdmin === true) {
 
-            .eq("user_id",currentUserId)
+            /* SUPER ADMIN: LOAD ALL ACTIVE FARMS */
 
-            .eq("status","active");
+            const { data: farms, error: farmError } =
+                await supabaseClient
+                    .from("farms")
+                    .select("id,farm_code,farm_name,status")
+                    .eq("status", "active")
+                    .order("created_at", { ascending: true });
 
-        if(memberError) throw memberError;
+            if (farmError) throw farmError;
 
-        membershipsList = memberships || [];
+            farmList = farms || [];
 
-        const farmIds = membershipsList.map(
-            item => item.farm_id
-        );
+            membershipsList = farmList.map(farm => ({
+                farm_id: farm.id,
+                role: "platform_admin"
+            }));
 
-        if(!farmIds.length){
+        } else {
 
-            throw new Error(
-                "No active farm membership found."
+            /* FARM OWNER: LOAD OWN ACTIVE MEMBERSHIPS */
+
+            const { data: memberships, error: memberError } =
+                await supabaseClient
+                    .from("farm_members")
+                    .select("farm_id,role")
+                    .eq("user_id", currentUserId)
+                    .eq("status", "active");
+
+            if (memberError) throw memberError;
+
+            membershipsList = memberships || [];
+
+            const farmIds = membershipsList.map(
+                item => item.farm_id
             );
+
+            if (!farmIds.length) {
+                throw new Error(
+                    "No active farm membership found."
+                );
+            }
+
+
+            /* LOAD OWNER'S ACTIVE FARMS */
+
+            const { data: farms, error: farmError } =
+                await supabaseClient
+                    .from("farms")
+                    .select("id,farm_code,farm_name,status")
+                    .in("id", farmIds)
+                    .eq("status", "active")
+                    .order("created_at", { ascending: true });
+
+            if (farmError) throw farmError;
+
+            farmList = farms || [];
 
         }
 
 
-        /* LOAD ACTIVE FARMS */
-
-        const {data:farms,error:farmError} =
-            await supabaseClient
-
-            .from("farms")
-
-            .select("id,farm_code,farm_name,status")
-
-            .in("id",farmIds)
-
-            .eq("status","active")
-
-            .order("created_at",{ascending:true});
-
-        if(farmError) throw farmError;
-
-        farmList = farms || [];
-
-        if(!farmList.length){
+        if (!farmList.length) {
 
             throw new Error("No active farm found.");
 
         }
 
-
+        
         /* POPULATE DROPDOWN */
 
         farmSelect.innerHTML =
