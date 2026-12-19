@@ -108,6 +108,62 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .ledger-table{min-width:850px;width:100%}
 .ledger-table td.particular{text-align:left;white-space:normal;min-width:220px}
 .ledger-table .balance{font-weight:700;background:#f8fafc}
+/* INDIVIDUAL VOUCHER VIEW */
+
+.voucher-action{
+ background:#1d4ed8;
+ color:#fff;
+ padding:6px 12px;
+ border-radius:5px;
+ font-size:11px;
+}
+
+.voucher-detail{
+ background:#fff;
+ padding:25px;
+ max-width:850px;
+ margin:20px auto;
+ border:1px solid #cbd5e1;
+ border-radius:8px;
+}
+
+.voucher-detail h2{
+ text-align:center;
+ color:#123b63;
+ margin-bottom:18px;
+}
+
+.voucher-detail table{
+ width:100%;
+ min-width:0;
+}
+
+.voucher-detail .voucher-total{
+ text-align:right;
+ font-weight:700;
+ margin-top:15px;
+}
+
+@media print{
+ body.voucher-print *{
+  visibility:hidden!important;
+ }
+ body.voucher-print #voucherViewModal,
+ body.voucher-print #voucherViewModal *{
+  visibility:visible!important;
+ }
+ body.voucher-print #voucherViewModal{
+  position:absolute;
+  left:0;
+  top:0;
+  width:100%;
+  background:#fff;
+ }
+ body.voucher-print .no-print{
+  display:none!important;
+ }
+}
+  
 @media(max-width:950px){
 .container{max-width:100%;padding:16px}
 .chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
