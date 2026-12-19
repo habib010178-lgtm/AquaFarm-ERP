@@ -1231,8 +1231,26 @@ const usages=(data.feed_usages||[]).filter(x=>String(x.status||"").toLowerCase()
 rows("feedUsageBody",usages.map(x=>({date:dateText(x.usage_date),no:x.usage_no||"—",batch:batchMap.get(x.fish_batch_id)?.batch_code||"—",product:products.find(p=>p.id===x.feed_product_id)?.feed_name||"—",qty:qty(x.quantity),cost:money(x.total_cost)})),[{key:"date"},{key:"no"},{key:"batch"},{key:"product"},{key:"qty",num:true},{key:"cost",num:true}]);
 rows("feedStockBody",(data.feed_stock_balances||[]).map(x=>({product:products.find(p=>p.id===x.feed_product_id)?.feed_name||"—",qty:qty(x.quantity_on_hand),avg:money(x.average_unit_cost),value:money(x.inventory_value)})),[{key:"product"},{key:"qty",num:true},{key:"avg",num:true},{key:"value",num:true}]);
 
-rows("salesBody",sales.map(x=>({date:dateText(x.sale_date),invoice:x.invoice_no||"—",customer:x.customer_name||"—",status:x.status,total:money(x.grand_total),paid:money(x.paid_amount),due:money(x.due_amount)})),[{key:"date"},{key:"invoice"},{key:"customer"},{key:"status"},{key:"total",num:true},{key:"paid",num:true},{key:"due",num:true}]);
-const salesMap=new Map((data.sales||[]).map(s=>[s.id,s]));
+ 
+document.getElementById("salesBody").innerHTML=sales.map(x=>`
+<tr>
+<td>${dateText(x.sale_date)}</td>
+<td>${x.invoice_no||"—"}</td>
+<td>${x.customer_name||"—"}</td>
+<td>${x.status||"—"}</td>
+<td class="num">${money(x.grand_total)}</td>
+<td class="num">${money(x.paid_amount)}</td>
+<td class="num">${money(x.due_amount)}</td>
+<td>
+<button type="button" class="voucher-action"
+onclick="viewOriginalSaleVouchers('${x.id}')">
+View Original
+</button>
+</td>
+</tr>
+`).join("");
+ 
+ const salesMap=new Map((data.sales||[]).map(s=>[s.id,s]));
 rows("paymentsBody",pays.map(p=>{const s=salesMap.get(p.sale_id)||{};return {date:dateText(p.payment_date),invoice:s.invoice_no||"—",customer:s.customer_name||"—",method:p.payment_method||"—",ref:p.transaction_reference||"—",amount:money(p.amount)};}),[{key:"date"},{key:"invoice"},{key:"customer"},{key:"method"},{key:"ref"},{key:"amount",num:true}]);
 
 renderMonthlyMatrices();renderMonthlySales();
