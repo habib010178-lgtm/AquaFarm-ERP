@@ -4,58 +4,248 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AquaFarm ERP - Reports Dashboard</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
-header{background:#123b63;color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f5f9;
+ color:#1e293b;
+}
+
+header{
+ background:#123b63;
+ color:#fff;
+ padding:18px 30px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ flex-wrap:wrap;
+}
+
 header h1{font-size:22px;margin:0 0 5px}
 header small{color:#dbeafe}
-button{border:0;border-radius:7px;padding:10px 15px;cursor:pointer;font-weight:700}
+
+button{
+ border:0;
+ border-radius:7px;
+ padding:10px 15px;
+ cursor:pointer;
+ font-weight:700;
+}
+
 .btn{background:#1d4ed8;color:#fff}
 .btn-light{background:#e2e8f0;color:#1e293b}
 button:disabled{opacity:.55;cursor:not-allowed}
-.container{max-width:1500px;margin:auto;padding:20px}
-.toolbar,.panel,.stat{background:#fff;border-radius:12px;box-shadow:0 2px 10px #0f172a0b}
-.toolbar{padding:16px;margin-bottom:18px;display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+
+.container{
+ width:100%;
+ max-width:1380px;
+ margin:0 auto;
+ padding:28px 35px;
+}
+
+.toolbar,.panel,.stat,.chart-card{
+ background:#fff;
+ border-radius:12px;
+ box-shadow:0 2px 10px #0f172a0b;
+}
+
+.toolbar{
+ padding:16px;
+ margin-bottom:18px;
+ display:flex;
+ gap:12px;
+ align-items:end;
+ flex-wrap:wrap;
+}
+
 .field{display:flex;flex-direction:column;gap:6px}
 label{font-size:12px;font-weight:700;color:#475569}
-input,select{padding:10px;border:1px solid #cbd5e1;border-radius:7px;min-width:150px;font:inherit}
-#message{padding:12px;border-radius:8px;margin-bottom:15px;background:#dbeafe;color:#1e40af}
+
+input,select{
+ padding:10px;
+ border:1px solid #cbd5e1;
+ border-radius:7px;
+ min-width:150px;
+ font:inherit;
+}
+
+#message{
+ padding:12px;
+ border-radius:8px;
+ margin-bottom:15px;
+ background:#dbeafe;
+ color:#1e40af;
+}
+
 #message.error{background:#fee2e2;color:#991b1b}
 #message.success{background:#dcfce7;color:#166534}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}
-.stat{padding:17px;border-left:4px solid #2563eb}
+
+.cards{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:14px;
+ margin-bottom:20px;
+}
+
+.stat{
+ padding:18px;
+ border-left:4px solid #2563eb;
+}
+
 .stat small{color:#64748b;font-weight:700}
-.stat strong{display:block;font-size:23px;color:#1e40af;margin-top:9px;overflow-wrap:anywhere}
-.nav{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
-.nav button{background:#dbe4ef;color:#1e293b}
-.nav button.active{background:#123b63;color:white}
-.panel{padding:18px;margin-bottom:18px}
-.panel h2{font-size:18px;margin:0 0 14px;color:#123b63}
+.stat strong{
+ display:block;
+ font-size:23px;
+ color:#1e40af;
+ margin-top:9px;
+ overflow-wrap:anywhere;
+}
+
+.section-title{
+ font-size:19px;
+ color:#123b63;
+ margin:25px 0 14px;
+}
+
+.chart-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:18px;
+ margin-bottom:20px;
+}
+
+.chart-card{
+ padding:19px;
+ min-width:0;
+}
+
+.chart-card h3{
+ margin:0 0 5px;
+ font-size:16px;
+ color:#123b63;
+}
+
+.chart-card p{
+ margin:0 0 15px;
+ font-size:12px;
+ color:#64748b;
+}
+
+.chart-area{
+ position:relative;
+ width:100%;
+ height:290px;
+}
+
+.chart-area canvas{
+ width:100%!important;
+ height:100%!important;
+}
+
+.chart-card.wide{grid-column:1/-1}
+
+.nav{
+ display:flex;
+ gap:7px;
+ flex-wrap:wrap;
+ margin:20px 0;
+}
+
+.nav button{
+ background:#dbe4ef;
+ color:#1e293b;
+}
+
+.nav button.active{
+ background:#123b63;
+ color:white;
+}
+
+.panel{
+ padding:18px;
+ margin-bottom:18px;
+}
+
+.panel h2{
+ font-size:18px;
+ margin:0 0 14px;
+ color:#123b63;
+}
+
 .section{display:none}
 .section.active{display:block}
+
 .table-wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:650px}
-th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:13px}
-th{background:#eff6ff;color:#1e3a5f;white-space:nowrap}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+table{
+ border-collapse:collapse;
+ width:100%;
+ min-width:650px;
+}
+
+th,td{
+ padding:10px;
+ border-bottom:1px solid #e2e8f0;
+ text-align:left;
+ font-size:13px;
+}
+
+th{
+ background:#eff6ff;
+ color:#1e3a5f;
+ white-space:nowrap;
+}
+
+td.num,th.num{
+ text-align:right;
+ font-variant-numeric:tabular-nums;
+}
+
 .total-row{font-weight:700;background:#f8fafc}
 .muted{color:#64748b}
 .empty{text-align:center;padding:24px;color:#64748b}
-.note{font-size:12px;color:#64748b;line-height:1.5;margin-top:10px}
-.report-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.note{
+ font-size:12px;
+ color:#64748b;
+ line-height:1.5;
+ margin-top:10px;
+}
+
+.report-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+}
+
+@media(max-width:900px){
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chart-grid{grid-template-columns:1fr}
+ .chart-card.wide{grid-column:auto}
+}
+
 @media(max-width:560px){
- .container{padding:11px}
+ .container{padding:12px}
  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .stat{padding:12px}
  .stat strong{font-size:18px}
- .panel{padding:12px}
+ .panel,.chart-card{padding:13px}
  header{padding:15px}
  header h1{font-size:19px}
  input,select{min-width:130px}
+ .chart-area{height:250px}
 }
+
 @media print{
  body{background:#fff}
  header{background:#fff;color:#000;padding:0 0 12px}
@@ -64,8 +254,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  .container{max-width:none;padding:0}
  .section{display:none!important}
  .section.active{display:block!important}
- .panel,.stat{box-shadow:none;border:0;padding:8px 0}
+ .panel,.stat,.chart-card{box-shadow:none;border:0;padding:8px 0}
  .cards{grid-template-columns:repeat(4,1fr)}
+ .chart-grid{grid-template-columns:repeat(2,1fr)}
+ .chart-card.wide{grid-column:1/-1}
+ .chart-area{height:220px}
  table{min-width:0}
  th,td{font-size:10pt;padding:6px;border:1px solid #aaa}
  th{background:#eee!important;color:#000}
@@ -73,6 +266,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -95,14 +289,18 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
    <label for="dateFrom">Date From</label>
    <input type="date" id="dateFrom">
   </div>
+
   <div class="field">
    <label for="dateTo">Date To</label>
    <input type="date" id="dateTo">
   </div>
-  <button class="btn" id="applyBtn" onclick="renderAll()">Apply Date Filter</button>
+
+  <button class="btn" onclick="renderAll()">Apply Date Filter</button>
   <button class="btn-light" onclick="clearDates()">Clear Dates</button>
   <span class="muted" id="periodLabel"></span>
  </div>
+
+ <!-- KPI CARDS -->
 
  <div class="cards">
   <div class="stat"><small>Active Ponds</small><strong id="kpiPonds">—</strong></div>
@@ -115,6 +313,75 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <div class="stat"><small>Net Profit / Loss</small><strong id="kpiProfit">—</strong></div>
  </div>
 
+ <!-- OVERVIEW -->
+
+ <section id="overview" class="section active">
+
+  <h2 class="section-title">Farm Performance Analytics</h2>
+
+  <div class="chart-grid">
+
+   <div class="chart-card">
+    <h3>Pond Status Analysis</h3>
+    <p>Active and inactive ponds</p>
+    <div class="chart-area"><canvas id="pondChart"></canvas></div>
+   </div>
+
+   <div class="chart-card">
+    <h3>Fish Batch Status</h3>
+    <p>Active and other fish batches</p>
+    <div class="chart-area"><canvas id="batchChart"></canvas></div>
+   </div>
+
+   <div class="chart-card wide">
+    <h3>Production Performance</h3>
+    <p>Harvested fish weight by batch (kg)</p>
+    <div class="chart-area"><canvas id="productionChart"></canvas></div>
+   </div>
+
+   <div class="chart-card wide">
+    <h3>Financial Performance Trend</h3>
+    <p>Accounting income, expense and net result by month</p>
+    <div class="chart-area"><canvas id="financeChart"></canvas></div>
+   </div>
+
+   <div class="chart-card">
+    <h3>Sales Collection Analysis</h3>
+    <p>Paid amount and due amount on posted invoices</p>
+    <div class="chart-area"><canvas id="salesChart"></canvas></div>
+   </div>
+
+   <div class="chart-card">
+    <h3>Harvest & Mortality</h3>
+    <p>Fish count in selected period</p>
+    <div class="chart-area"><canvas id="harvestChart"></canvas></div>
+   </div>
+
+  </div>
+
+  <div class="panel">
+   <div class="report-head">
+    <h2>Farm Performance Overview</h2>
+    <span class="muted" id="overviewPeriod"></span>
+   </div>
+
+   <div class="table-wrap">
+    <table>
+     <thead><tr><th>Indicator</th><th class="num">Value</th></tr></thead>
+     <tbody id="overviewBody"></tbody>
+    </table>
+   </div>
+
+   <p class="note">
+    Financial Income, Expense and Profit/Loss are calculated from posted accounting journal lines only.
+    Sales and feed figures are operational reports and are not added again to accounting totals.
+   </p>
+  </div>
+
+ </section>
+
+ <!-- FARM & POND -->
+
  <div class="nav">
   <button class="active" data-tab="overview" onclick="showTab('overview',this)">Overview</button>
   <button data-tab="farm" onclick="showTab('farm',this)">Farm & Pond</button>
@@ -126,25 +393,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   <button data-tab="accounting" onclick="showTab('accounting',this)">Accounting</button>
   <button data-tab="inventory" onclick="showTab('inventory',this)">Inventory</button>
  </div>
-
- <section id="overview" class="section active">
-  <div class="panel">
-   <div class="report-head">
-    <h2>Farm Performance Overview</h2>
-    <span class="muted" id="overviewPeriod"></span>
-   </div>
-   <div class="table-wrap">
-    <table>
-     <thead><tr><th>Indicator</th><th class="num">Value</th></tr></thead>
-     <tbody id="overviewBody"></tbody>
-    </table>
-   </div>
-   <p class="note">
-    Financial Income, Expense and Profit/Loss are calculated from posted accounting journal lines only.
-    Sales and feed figures are shown separately as operational reports and are not added again to accounting totals.
-   </p>
-  </div>
- </section>
 
  <section id="farm" class="section">
   <div class="panel">
@@ -161,30 +409,28 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
    <h2>Fish Batch Summary</h2>
    <div class="table-wrap">
     <table>
-     <thead>
-      <tr>
-       <th>Batch</th><th>Species</th><th>Pond</th><th>Stocked</th>
-       <th>Mortality</th><th>Harvested (fish)</th><th>Remaining (est.)</th><th>Status</th>
-      </tr>
-     </thead>
+     <thead><tr>
+      <th>Batch</th><th>Species</th><th>Pond</th><th>Stocked</th>
+      <th>Mortality</th><th>Harvested (fish)</th><th>Remaining (est.)</th><th>Status</th>
+     </tr></thead>
      <tbody id="batchBody"></tbody>
     </table>
    </div>
   </div>
  </section>
 
+ <!-- PRODUCTION -->
+
  <section id="production" class="section">
   <div class="panel">
    <h2>Production & Harvest Report</h2>
    <div class="table-wrap">
     <table>
-     <thead>
-      <tr>
-       <th>Date</th><th>Batch</th><th>Species</th><th>Harvest Type</th>
-       <th>Fish Count</th><th class="num">Weight (kg)</th>
-       <th class="num">Rate / kg</th><th class="num">Gross Amount</th>
-      </tr>
-     </thead>
+     <thead><tr>
+      <th>Date</th><th>Batch</th><th>Species</th><th>Harvest Type</th>
+      <th>Fish Count</th><th class="num">Weight (kg)</th>
+      <th class="num">Rate / kg</th><th class="num">Gross Amount</th>
+     </tr></thead>
      <tbody id="harvestBody"></tbody>
     </table>
    </div>
@@ -211,25 +457,21 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
  </section>
 
+ <!-- FEED -->
+
  <section id="feed" class="section">
   <div class="panel">
-   <h2>Feed Purchase Report (Posted / Received)</h2>
+   <h2>Feed Purchase Report</h2>
    <div class="table-wrap">
     <table>
-     <thead>
-      <tr><th>Date</th><th>Purchase No</th><th>Supplier</th><th>Status</th><th class="num">Total Items Qty</th><th class="num">Purchase Cost*</th></tr>
-     </thead>
+     <thead><tr><th>Date</th><th>Purchase No</th><th>Supplier</th><th>Status</th><th class="num">Total Items Qty</th><th class="num">Purchase Cost</th></tr></thead>
      <tbody id="feedPurchaseBody"></tbody>
     </table>
    </div>
-   <p class="note">
-    *Purchase Cost is estimated from item quantity × unit price plus header transport/other costs minus discount,
-    where those fields are present. Confirmed accounting expense should be read from Accounting.
-   </p>
   </div>
 
   <div class="panel">
-   <h2>Feed Usage Report (Posted)</h2>
+   <h2>Feed Usage Report</h2>
    <div class="table-wrap">
     <table>
      <thead><tr><th>Date</th><th>Usage No</th><th>Batch</th><th>Feed Product</th><th class="num">Quantity</th><th class="num">Cost</th></tr></thead>
@@ -249,14 +491,14 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
  </section>
 
+ <!-- SALES -->
+
  <section id="sales" class="section">
   <div class="panel">
-   <h2>Sales Invoice Report (Posted)</h2>
+   <h2>Sales Invoice Report</h2>
    <div class="table-wrap">
     <table>
-     <thead>
-      <tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Status</th><th class="num">Grand Total</th><th class="num">Paid</th><th class="num">Due</th></tr>
-     </thead>
+     <thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Status</th><th class="num">Grand Total</th><th class="num">Paid</th><th class="num">Due</th></tr></thead>
      <tbody id="salesBody"></tbody>
     </table>
    </div>
@@ -273,9 +515,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
  </section>
 
+ <!-- FINANCE -->
+
  <section id="finance" class="section">
   <div class="panel">
-   <h2>Profit & Loss Summary (Posted Accounting)</h2>
+   <h2>Profit & Loss Summary</h2>
    <div class="table-wrap">
     <table>
      <thead><tr><th>Account Code</th><th>Account</th><th>Type</th><th class="num">Income</th><th class="num">Expense</th></tr></thead>
@@ -283,11 +527,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
      <tfoot id="plFoot"></tfoot>
     </table>
    </div>
-   <p class="note">
-    This is the accounting-based Profit & Loss view. Do not add Sales, Feed Purchase or Feed Usage totals to this figure again.
-   </p>
+   <p class="note">Based on posted accounting entries only.</p>
   </div>
  </section>
+
+ <!-- CASH & BANK -->
 
  <section id="cash" class="section">
   <div class="panel">
@@ -298,14 +542,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
      <tbody id="cashBody"></tbody>
     </table>
    </div>
-   <p class="note">
-    This page shows account opening balances and posted ledger movement totals separately.
-    A closing balance is not inferred until the opening-balance journal treatment is confirmed.
-   </p>
   </div>
 
   <div class="panel">
-   <h2>Cash & Bank Ledger Movement (Posted)</h2>
+   <h2>Cash & Bank Ledger Movement</h2>
    <div class="table-wrap">
     <table>
      <thead><tr><th>Account</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Net Movement</th></tr></thead>
@@ -315,9 +555,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
  </section>
 
+ <!-- ACCOUNTING -->
+
  <section id="accounting" class="section">
   <div class="panel">
-   <h2>Trial Balance (Posted Entries)</h2>
+   <h2>Trial Balance</h2>
    <div class="table-wrap">
     <table>
      <thead><tr><th>Code</th><th>Account</th><th>Type</th><th class="num">Debit Balance</th><th class="num">Credit Balance</th></tr></thead>
@@ -331,76 +573,57 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
    <h2>Journal Register</h2>
    <div class="table-wrap">
     <table>
-     <thead>
-      <tr><th>Date</th><th>Voucher</th><th>Type</th><th>Source</th><th>Description</th><th>Status</th><th class="num">Debit</th><th class="num">Credit</th></tr>
-     </thead>
+     <thead><tr><th>Date</th><th>Voucher</th><th>Type</th><th>Source</th><th>Description</th><th>Status</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
      <tbody id="journalBody"></tbody>
     </table>
    </div>
   </div>
  </section>
 
+ <!-- INVENTORY -->
+
  <section id="inventory" class="section">
   <div class="panel">
    <h2>General Inventory Report</h2>
-   <p>
-    General Inventory Management is currently a frontend demonstration and is not connected to the database.
-    Therefore this report cannot show actual product, purchase, stock or movement values yet.
-   </p>
-   <p class="note">
-    Once Inventory Management is connected to Supabase and its tables are confirmed,
-    this report section can be activated without inventing data.
-   </p>
+   <p>General Inventory Management is currently not connected to the database. Actual inventory figures will appear after its database integration.</p>
   </div>
  </section>
 
- <p class="note">Report generated from the selected farm's available records. Values depend on database permissions and available records.</p>
+ <p class="note">Report generated from the selected farm's available records.</p>
+
 </main>
 
 <script>
 const SUPABASE_URL="https://qjutiprfupdgyvblzvlc.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_1l7snNDxYv9llPiiaSPEuw_pRerlZv1";
+
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
-let farm=null;
-let data={};
-let loadErrors=[];
+let farm=null,data={},loadErrors=[],chartInstances={};
 
 const n=v=>Number(v||0);
 const money=v=>"৳ "+n(v).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
 const qty=v=>n(v).toLocaleString("en-BD",{maximumFractionDigits:2});
-
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;",
- "<":"&lt;",
- ">":"&gt;",
- '"':"&quot;",
- "'":"&#39;"
-}[c]));
-
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dateText=v=>v?esc(String(v).slice(0,10)):"—";
 
 function msg(t,type=""){
  const e=document.getElementById("message");
  e.textContent=t;
- e.className=type?" "+type:"";
+ e.className=type;
 }
 
-function rows(id,arr,cols,empty="No records found"){
+function rows(id,arr,cols){
  const el=document.getElementById(id);
-
  el.innerHTML=arr.length
-  ?arr.map(r=>"<tr>"+cols.map(c=>
-    `<td class="${c.num?"num":""}">${c.html?r[c.key]??"":esc(r[c.key]??"—")}</td>`
-   ).join("")+"</tr>").join("")
-  :`<tr><td class="empty" colspan="${cols.length}">${empty}</td></tr>`;
+ ?arr.map(r=>"<tr>"+cols.map(c=>`<td class="${c.num?"num":""}">${c.html?r[c.key]??"":esc(r[c.key]??"—")}</td>`).join("")+"</tr>").join("")
+ :`<tr><td class="empty" colspan="${cols.length}">No records found</td></tr>`;
 }
 
 function inPeriod(date){
  const f=document.getElementById("dateFrom").value;
  const t=document.getElementById("dateTo").value;
  const d=String(date||"").slice(0,10);
-
  return (!f||d>=f)&&(!t||d<=t);
 }
 
@@ -413,7 +636,6 @@ function clearDates(){
 function showTab(id,btn){
  document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
  document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
-
  document.getElementById(id).classList.add("active");
  btn.classList.add("active");
 }
@@ -421,89 +643,62 @@ function showTab(id,btn){
 function setPeriod(){
  const f=document.getElementById("dateFrom").value;
  const t=document.getElementById("dateTo").value;
-
- const s=f||t
-  ?(f||"Beginning")+" to "+(t||"Today")
-  :"All dates";
-
+ const s=f||t?(f||"Beginning")+" to "+(t||"Today"):"All dates";
  document.getElementById("periodLabel").textContent=s;
  document.getElementById("overviewPeriod").textContent=s;
 }
 
-async function getTable(table,select,filter=true){
- let q=supabaseClient.from(table).select(select);
-
- if(filter)q=q.eq("farm_id",farm.id);
-
+async function getTable(table,select="*"){
+ let q=supabaseClient.from(table).select(select).eq("farm_id",farm.id);
  const {data:d,error}=await q;
-
  if(error){
   loadErrors.push(table+": "+error.message);
   return [];
  }
-
  return d||[];
 }
 
 async function initialize(){
  try{
   const {data:{session},error:se}=await supabaseClient.auth.getSession();
-
   if(se)throw se;
-
   if(!session){
    location.replace("index.html");
    return;
   }
 
   const {data:members,error:me}=await supabaseClient
-   .from("farm_members")
-   .select("farm_id,role")
-   .eq("user_id",session.user.id)
-   .eq("status","active");
+   .from("farm_members").select("farm_id,role")
+   .eq("user_id",session.user.id).eq("status","active");
 
   if(me)throw me;
-
   if(!members?.length)throw new Error("No active farm membership found.");
 
   const selected=localStorage.getItem("aquafarm_active_farm_id");
+  let member=selected?members.find(x=>x.farm_id===selected):null;
 
-  let member=selected
-   ?members.find(x=>x.farm_id===selected)
-   :null;
-
-  if(selected&&!member){
-   throw new Error("Selected farm membership is not active. Please return to Dashboard and select a farm.");
-  }
-
+  if(selected&&!member)throw new Error("Selected farm membership is not active. Please return to Dashboard and select a farm.");
   if(!member)member=members[0];
 
   const {data:farms,error:fe}=await supabaseClient
-   .from("farms")
-   .select("id,farm_code,farm_name,status")
-   .eq("id",member.farm_id)
-   .eq("status","active")
-   .maybeSingle();
+   .from("farms").select("id,farm_code,farm_name,status")
+   .eq("id",member.farm_id).eq("status","active").maybeSingle();
 
   if(fe)throw fe;
   if(!farms)throw new Error("Selected active farm not found.");
 
   farm=farms;
-
-  document.getElementById("farmName").textContent=
-   farm.farm_name+" ("+farm.farm_code+")";
+  document.getElementById("farmName").textContent=farm.farm_name+" ("+farm.farm_code+")";
 
   await loadData();
   renderAll();
 
-  msg(
-   loadErrors.length
-    ?"Loaded with some unavailable report sources. See browser console if needed."
-    :"All available report data loaded.",
-   "success"
-  );
+  msg(loadErrors.length
+   ?"Loaded with some unavailable report sources."
+   :"All available report data loaded.",
+   "success");
 
-  if(loadErrors.length)console.warn("AquaFarm report data warnings:",loadErrors);
+  if(loadErrors.length)console.warn("Report warnings:",loadErrors);
 
  }catch(e){
   console.error(e);
@@ -515,21 +710,12 @@ async function loadData(){
  loadErrors=[];
 
  const names=[
-  "ponds",
-  "fish_batches",
-  "cash_bank_accounts",
-  "chart_of_accounts",
-  "journal_entries",
-  "journal_entry_lines",
-  "sales",
-  "sale_items",
-  "sale_payments",
-  "feed_purchases",
-  "feed_purchase_items",
-  "feed_products"
+  "ponds","fish_batches","cash_bank_accounts","chart_of_accounts",
+  "journal_entries","journal_entry_lines","sales","sale_items",
+  "sale_payments","feed_purchases","feed_products"
  ];
 
- const results=await Promise.all(names.map(t=>getTable(t,"*")));
+ const results=await Promise.all(names.map(t=>getTable(t)));
 
  data={};
  names.forEach((t,i)=>data[t]=results[i]);
@@ -537,22 +723,10 @@ async function loadData(){
  const batchIds=data.fish_batches.map(x=>x.id);
 
  const [growth,mortality,harvest,usageResult]=await Promise.all([
-
-  batchIds.length
-   ?supabaseClient.from("fish_growth_records").select("*").in("fish_batch_id",batchIds)
-   :Promise.resolve({data:[],error:null}),
-
-  batchIds.length
-   ?supabaseClient.from("fish_mortality_records").select("*").in("fish_batch_id",batchIds)
-   :Promise.resolve({data:[],error:null}),
-
-  batchIds.length
-   ?supabaseClient.from("fish_harvest_records").select("*").in("fish_batch_id",batchIds)
-   :Promise.resolve({data:[],error:null}),
-
-  batchIds.length
-   ?supabaseClient.from("feed_usages").select("*").in("fish_batch_id",batchIds)
-   :Promise.resolve({data:[],error:null})
+  batchIds.length?supabaseClient.from("fish_growth_records").select("*").in("fish_batch_id",batchIds):Promise.resolve({data:[],error:null}),
+  batchIds.length?supabaseClient.from("fish_mortality_records").select("*").in("fish_batch_id",batchIds):Promise.resolve({data:[],error:null}),
+  batchIds.length?supabaseClient.from("fish_harvest_records").select("*").in("fish_batch_id",batchIds):Promise.resolve({data:[],error:null}),
+  batchIds.length?supabaseClient.from("feed_usages").select("*").in("fish_batch_id",batchIds):Promise.resolve({data:[],error:null})
  ]);
 
  for(const [name,res] of [
@@ -564,52 +738,152 @@ async function loadData(){
   if(res.error){
    loadErrors.push(name+": "+res.error.message);
    data[name]=[];
-  }else{
-   data[name]=res.data||[];
-  }
+  }else data[name]=res.data||[];
  }
 
  const purchaseIds=data.feed_purchases.map(x=>x.id);
 
  if(purchaseIds.length){
-  const {data:d,error}=await supabaseClient
-   .from("feed_purchase_items")
-   .select("*")
-   .in("purchase_id",purchaseIds);
-
+  const {data:d,error}=await supabaseClient.from("feed_purchase_items").select("*").in("purchase_id",purchaseIds);
   data.feed_purchase_items=d||[];
-
   if(error)loadErrors.push("feed_purchase_items: "+error.message);
-
- }else{
-  data.feed_purchase_items=[];
- }
+ }else data.feed_purchase_items=[];
 
  const productIds=data.feed_products.map(x=>x.id);
 
  if(productIds.length){
-  const {data:d,error}=await supabaseClient
-   .from("feed_stock_balances")
-   .select("*")
-   .in("feed_product_id",productIds);
-
+  const {data:d,error}=await supabaseClient.from("feed_stock_balances").select("*").in("feed_product_id",productIds);
   data.feed_stock_balances=d||[];
-
   if(error)loadErrors.push("feed_stock_balances: "+error.message);
+ }else data.feed_stock_balances=[];
 
- }else{
-  data.feed_stock_balances=[];
- }
+ const batchSet=new Set(batchIds);
+ data.feed_usages=data.feed_usages.filter(x=>batchSet.has(x.fish_batch_id));
+}
 
- const batchIdSet=new Set(batchIds);
+/* CHART HELPER */
 
- if(data.feed_usages.length){
-  data.feed_usages=data.feed_usages.filter(x=>batchIdSet.has(x.fish_batch_id));
- }
+function drawChart(id,type,labels,datasets,options={}){
+ if(typeof Chart==="undefined")return;
+
+ if(chartInstances[id])chartInstances[id].destroy();
+
+ const canvas=document.getElementById(id);
+ if(!canvas)return;
+
+ chartInstances[id]=new Chart(canvas,{
+  type,
+  data:{labels,datasets},
+  options:{
+   responsive:true,
+   maintainAspectRatio:false,
+   plugins:{
+    legend:{position:"bottom"},
+    tooltip:{enabled:true}
+   },
+   ...options
+  }
+ });
+}
+
+function monthKey(date){
+ const d=String(date||"").slice(0,7);
+ return d||"Unknown";
+}
+
+function drawOverviewCharts(ponds,batches,harv,mort,journals,lines,accounts,sales){
+ const activePonds=ponds.filter(x=>String(x.status||"active").toLowerCase()==="active").length;
+ const inactivePonds=ponds.length-activePonds;
+
+ drawChart("pondChart","doughnut",
+  ["Active","Inactive"],
+  [{data:[activePonds,inactivePonds]}]
+ );
+
+ const activeBatches=batches.filter(x=>String(x.status||"").toLowerCase()==="active").length;
+ const otherBatches=batches.length-activeBatches;
+
+ drawChart("batchChart","doughnut",
+  ["Active","Other"],
+  [{data:[activeBatches,otherBatches]}]
+ );
+
+ const batchMap=new Map(batches.map(b=>[b.id,b]));
+ const productionMap={};
+
+ harv.forEach(x=>{
+  const b=batchMap.get(x.fish_batch_id)||{};
+  const name=b.batch_code||b.batch_name||"Unknown";
+  productionMap[name]=(productionMap[name]||0)+n(x.total_weight_kg);
+ });
+
+ const productionLabels=Object.keys(productionMap);
+ drawChart("productionChart","bar",
+  productionLabels,
+  [{
+   label:"Harvest Weight (kg)",
+   data:productionLabels.map(x=>productionMap[x])
+  }],
+  {scales:{y:{beginAtZero:true}}}
+ );
+
+ const entryMap=new Map(journals.map(j=>[j.id,j]));
+ const accountMap=new Map(accounts.map(a=>[a.id,a]));
+ const monthly={};
+
+ lines.forEach(line=>{
+  const entry=entryMap.get(line.journal_entry_id);
+  const account=accountMap.get(line.account_id);
+  if(!entry||!account)return;
+
+  const month=monthKey(entry.voucher_date);
+  if(!monthly[month])monthly[month]={income:0,expense:0};
+
+  const type=String(account.account_type||"").toLowerCase();
+  const normal=String(account.normal_balance||"").toLowerCase();
+
+  const debit=n(line.debit);
+  const credit=n(line.credit);
+  const amount=normal==="debit"?debit-credit:credit-debit;
+
+  if(type==="income")monthly[month].income+=Math.max(0,amount);
+  if(type==="expense")monthly[month].expense+=Math.max(0,amount);
+ });
+
+ const months=Object.keys(monthly).sort();
+
+ drawChart("financeChart","line",
+  months,
+  [
+   {label:"Income",data:months.map(m=>monthly[m].income),tension:.35},
+   {label:"Expense",data:months.map(m=>monthly[m].expense),tension:.35},
+   {label:"Net Profit / Loss",data:months.map(m=>monthly[m].income-monthly[m].expense),tension:.35}
+  ],
+  {scales:{y:{beginAtZero:true}}}
+ );
+
+ const totalPaid=sales.reduce((s,x)=>s+n(x.paid_amount),0);
+ const totalDue=sales.reduce((s,x)=>s+n(x.due_amount),0);
+
+ drawChart("salesChart","doughnut",
+  ["Paid","Due"],
+  [{data:[totalPaid,totalDue]}]
+ );
+
+ const harvestCount=harv.reduce((s,x)=>s+n(x.fish_count),0);
+ const mortalityCount=mort.reduce((s,x)=>s+n(x.quantity),0);
+
+ drawChart("harvestChart","bar",
+  ["Harvested Fish","Mortality"],
+  [{
+   label:"Fish Count",
+   data:[harvestCount,mortalityCount]
+  }],
+  {scales:{y:{beginAtZero:true}}}
+ );
 }
 
 function renderAll(){
-
  if(!farm)return;
 
  setPeriod();
@@ -617,52 +891,32 @@ function renderAll(){
  const ponds=data.ponds||[];
  const batches=data.fish_batches||[];
 
- const mort=(data.fish_mortality_records||[])
-  .filter(x=>inPeriod(x.mortality_date));
+ const mort=(data.fish_mortality_records||[]).filter(x=>inPeriod(x.mortality_date));
+ const harv=(data.fish_harvest_records||[]).filter(x=>inPeriod(x.harvest_date));
+ const growth=(data.fish_growth_records||[]).filter(x=>inPeriod(x.record_date));
 
- const harv=(data.fish_harvest_records||[])
-  .filter(x=>inPeriod(x.harvest_date));
+ const sales=(data.sales||[]).filter(x=>
+  String(x.status).toLowerCase()==="posted"&&inPeriod(x.sale_date)
+ );
 
- const growth=(data.fish_growth_records||[])
-  .filter(x=>inPeriod(x.record_date));
+ const pays=(data.sale_payments||[]).filter(x=>inPeriod(x.payment_date));
 
- const sales=(data.sales||[])
-  .filter(x=>String(x.status).toLowerCase()==="posted"&&inPeriod(x.sale_date));
-
- const pays=(data.sale_payments||[])
-  .filter(x=>inPeriod(x.payment_date));
-
- const journals=(data.journal_entries||[])
-  .filter(x=>String(x.status).toLowerCase()==="posted"&&inPeriod(x.voucher_date));
+ const journals=(data.journal_entries||[]).filter(x=>
+  String(x.status).toLowerCase()==="posted"&&inPeriod(x.voucher_date)
+ );
 
  const postedIds=new Set(journals.map(x=>x.id));
-
- const lines=(data.journal_entry_lines||[])
-  .filter(x=>postedIds.has(x.journal_entry_id));
-
+ const lines=(data.journal_entry_lines||[]).filter(x=>postedIds.has(x.journal_entry_id));
  const accounts=data.chart_of_accounts||[];
 
- const totals={
-  income:0,
-  expense:0,
-  assets:0,
-  liabilities:0,
-  equity:0
- };
+ const totals={income:0,expense:0,assets:0,liabilities:0,equity:0};
 
  const byAccount=accounts.map(a=>{
-
   const ls=lines.filter(l=>l.account_id===a.id);
-
   const debit=ls.reduce((s,l)=>s+n(l.debit),0);
   const credit=ls.reduce((s,l)=>s+n(l.credit),0);
-
   const normal=String(a.normal_balance||"").toLowerCase();
-
-  const bal=normal==="debit"
-   ?debit-credit
-   :credit-debit;
-
+  const bal=normal==="debit"?debit-credit:credit-debit;
   const type=String(a.account_type||"").toLowerCase();
 
   if(type==="income")totals.income+=Math.max(0,bal);
@@ -675,17 +929,12 @@ function renderAll(){
  });
 
  const harvestWeight=harv.reduce((s,x)=>s+n(x.total_weight_kg),0);
-
  const salesTotal=sales.reduce((s,x)=>s+n(x.grand_total),0);
  const salesDue=sales.reduce((s,x)=>s+n(x.due_amount),0);
 
- const activeBatches=batches.filter(
-  x=>String(x.status||"").toLowerCase()==="active"
- );
+ const activeBatches=batches.filter(x=>String(x.status||"").toLowerCase()==="active");
 
- document.getElementById("kpiPonds").textContent=
-  ponds.filter(x=>String(x.status||"active").toLowerCase()==="active").length;
-
+ document.getElementById("kpiPonds").textContent=ponds.filter(x=>String(x.status||"active").toLowerCase()==="active").length;
  document.getElementById("kpiBatches").textContent=activeBatches.length;
  document.getElementById("kpiHarvest").textContent=qty(harvestWeight);
  document.getElementById("kpiSales").textContent=money(salesTotal);
@@ -712,430 +961,255 @@ function renderAll(){
   ["Accounting net profit / loss",money(totals.income-totals.expense)]
  ];
 
- rows(
-  "overviewBody",
-  overview.map(x=>({name:x[0],value:x[1]})),
-  [{key:"name"},{key:"value"}]
- );
+ rows("overviewBody",overview.map(x=>({name:x[0],value:x[1]})),[{key:"name"},{key:"value"}]);
 
- // Ponds and batch summary
+ /* CHARTS */
+ drawOverviewCharts(ponds,batches,harv,mort,journals,lines,accounts,sales);
 
- rows(
-  "pondBody",
-  ponds.map(p=>({
-   name:p.pond_name||p.name||p.pond_code||p.id,
-   status:p.status||"—",
-   batches:batches.filter(b=>b.pond_id===p.id).length
-  })),
-  [{key:"name"},{key:"status"},{key:"batches"}]
- );
+ /* POND AND BATCH */
 
- rows(
-  "batchBody",
-  batches.map(b=>{
-
-   const m=(data.fish_mortality_records||[])
-    .filter(x=>x.fish_batch_id===b.id&&inPeriod(x.mortality_date))
-    .reduce((s,x)=>s+n(x.quantity),0);
-
-   const h=(data.fish_harvest_records||[])
-    .filter(x=>x.fish_batch_id===b.id&&inPeriod(x.harvest_date))
-    .reduce((s,x)=>s+n(x.fish_count),0);
-
-   return {
-    code:b.batch_code||b.batch_name||b.id,
-    species:b.fish_species||"—",
-    pond:(ponds.find(p=>p.id===b.pond_id)?.pond_name)||"—",
-    stocked:qty(b.fingerling_count),
-    mortality:qty(m),
-    harvested:qty(h),
-    remaining:qty(n(b.fingerling_count)-m-h),
-    status:b.status||"—"
-   };
-
-  }),
-  [
-   {key:"code"},
-   {key:"species"},
-   {key:"pond"},
-   {key:"stocked"},
-   {key:"mortality"},
-   {key:"harvested"},
-   {key:"remaining"},
-   {key:"status"}
-  ]
- );
+ rows("pondBody",ponds.map(p=>({
+  name:p.pond_name||p.name||p.pond_code||p.id,
+  status:p.status||"—",
+  batches:batches.filter(b=>b.pond_id===p.id).length
+ })),[{key:"name"},{key:"status"},{key:"batches"}]);
 
  const batchMap=new Map(batches.map(b=>[b.id,b]));
 
- rows(
-  "harvestBody",
-  harv.map(x=>{
-   const b=batchMap.get(x.fish_batch_id)||{};
+ rows("batchBody",batches.map(b=>{
+  const m=(data.fish_mortality_records||[]).filter(x=>x.fish_batch_id===b.id&&inPeriod(x.mortality_date)).reduce((s,x)=>s+n(x.quantity),0);
+  const h=(data.fish_harvest_records||[]).filter(x=>x.fish_batch_id===b.id&&inPeriod(x.harvest_date)).reduce((s,x)=>s+n(x.fish_count),0);
 
-   return {
-    date:dateText(x.harvest_date),
-    batch:b.batch_code||b.batch_name||"—",
-    species:b.fish_species||"—",
-    type:x.harvest_type||"—",
-    count:qty(x.fish_count),
-    weight:qty(x.total_weight_kg),
-    rate:money(x.price_per_kg),
-    gross:money(x.gross_amount)
-   };
-  }),
-  [
-   {key:"date"},
-   {key:"batch"},
-   {key:"species"},
-   {key:"type"},
-   {key:"count"},
-   {key:"weight",num:true},
-   {key:"rate",num:true},
-   {key:"gross",num:true}
-  ]
+  return {
+   code:b.batch_code||b.batch_name||b.id,
+   species:b.fish_species||"—",
+   pond:ponds.find(p=>p.id===b.pond_id)?.pond_name||"—",
+   stocked:qty(b.fingerling_count),
+   mortality:qty(m),
+   harvested:qty(h),
+   remaining:qty(n(b.fingerling_count)-m-h),
+   status:b.status||"—"
+  };
+ }),[
+  {key:"code"},{key:"species"},{key:"pond"},{key:"stocked"},
+  {key:"mortality"},{key:"harvested"},{key:"remaining"},{key:"status"}
+ ]);
+
+ /* PRODUCTION */
+
+ rows("harvestBody",harv.map(x=>{
+  const b=batchMap.get(x.fish_batch_id)||{};
+  return {
+   date:dateText(x.harvest_date),
+   batch:b.batch_code||b.batch_name||"—",
+   species:b.fish_species||"—",
+   type:x.harvest_type||"—",
+   count:qty(x.fish_count),
+   weight:qty(x.total_weight_kg),
+   rate:money(x.price_per_kg),
+   gross:money(x.gross_amount)
+  };
+ }),[
+  {key:"date"},{key:"batch"},{key:"species"},{key:"type"},
+  {key:"count"},{key:"weight",num:true},{key:"rate",num:true},{key:"gross",num:true}
+ ]);
+
+ rows("growthBody",growth.map(x=>({
+  date:dateText(x.record_date),
+  batch:batchMap.get(x.fish_batch_id)?.batch_code||"—",
+  sample:qty(x.sample_size),
+  weight:qty(x.average_weight_g),
+  notes:x.notes||"—"
+ })),[{key:"date"},{key:"batch"},{key:"sample"},{key:"weight"},{key:"notes"}]);
+
+ rows("mortalityBody",mort.map(x=>({
+  date:dateText(x.mortality_date),
+  batch:batchMap.get(x.fish_batch_id)?.batch_code||"—",
+  qty:qty(x.quantity),
+  cause:x.cause||"—",
+  notes:x.notes||"—"
+ })),[{key:"date"},{key:"batch"},{key:"qty"},{key:"cause"},{key:"notes"}]);
+
+ /* FEED */
+
+ const purchases=(data.feed_purchases||[]).filter(x=>
+  ["posted","received"].includes(String(x.status||"").toLowerCase())&&inPeriod(x.purchase_date)
  );
-
- rows(
-  "growthBody",
-  growth.map(x=>({
-   date:dateText(x.record_date),
-   batch:batchMap.get(x.fish_batch_id)?.batch_code||"—",
-   sample:qty(x.sample_size),
-   weight:qty(x.average_weight_g),
-   notes:x.notes||"—"
-  })),
-  [
-   {key:"date"},
-   {key:"batch"},
-   {key:"sample"},
-   {key:"weight"},
-   {key:"notes"}
-  ]
- );
-
- rows(
-  "mortalityBody",
-  mort.map(x=>({
-   date:dateText(x.mortality_date),
-   batch:batchMap.get(x.fish_batch_id)?.batch_code||"—",
-   qty:qty(x.quantity),
-   cause:x.cause||"—",
-   notes:x.notes||"—"
-  })),
-  [
-   {key:"date"},
-   {key:"batch"},
-   {key:"qty"},
-   {key:"cause"},
-   {key:"notes"}
-  ]
- );
-
- // Feed data
-
- const purchases=(data.feed_purchases||[])
-  .filter(x=>
-   ["posted","received"].includes(String(x.status||"").toLowerCase())&&
-   inPeriod(x.purchase_date)
-  );
 
  const purchaseItems=data.feed_purchase_items||[];
 
- rows(
-  "feedPurchaseBody",
-  purchases.map(p=>{
+ rows("feedPurchaseBody",purchases.map(p=>{
+  const its=purchaseItems.filter(i=>i.purchase_id===p.id);
+  const q=its.reduce((s,i)=>s+n(i.quantity),0);
+  const subtotal=its.reduce((s,i)=>s+n(i.quantity)*n(i.unit_price),0);
+  const cost=subtotal-n(p.discount_amount)+n(p.transport_cost)+n(p.other_cost);
 
-   const its=purchaseItems.filter(i=>i.purchase_id===p.id);
+  return {
+   date:dateText(p.purchase_date),
+   no:p.purchase_no||p.invoice_no||"—",
+   supplier:p.supplier_name||"—",
+   status:p.status,
+   qty:qty(q),
+   cost:money(cost)
+  };
+ }),[
+  {key:"date"},{key:"no"},{key:"supplier"},{key:"status"},
+  {key:"qty",num:true},{key:"cost",num:true}
+ ]);
 
-   const q=its.reduce((s,i)=>s+n(i.quantity),0);
-
-   const subtotal=its.reduce(
-    (s,i)=>s+n(i.quantity)*n(i.unit_price),
-    0
-   );
-
-   const cost=
-    subtotal-
-    n(p.discount_amount)+
-    n(p.transport_cost)+
-    n(p.other_cost);
-
-   return {
-    date:dateText(p.purchase_date),
-    no:p.purchase_no||p.invoice_no||"—",
-    supplier:p.supplier_name||"—",
-    status:p.status,
-    qty:qty(q),
-    cost:money(cost)
-   };
-
-  }),
-  [
-   {key:"date"},
-   {key:"no"},
-   {key:"supplier"},
-   {key:"status"},
-   {key:"qty",num:true},
-   {key:"cost",num:true}
-  ]
+ const usages=(data.feed_usages||[]).filter(x=>
+  String(x.status||"").toLowerCase()==="posted"&&inPeriod(x.usage_date)
  );
-
- const usages=(data.feed_usages||[])
-  .filter(x=>
-   String(x.status||"").toLowerCase()==="posted"&&
-   inPeriod(x.usage_date)
-  );
 
  const products=data.feed_products||[];
 
- rows(
-  "feedUsageBody",
-  usages.map(x=>({
-   date:dateText(x.usage_date),
-   no:x.usage_no||"—",
-   batch:batchMap.get(x.fish_batch_id)?.batch_code||"—",
-   product:products.find(p=>p.id===x.feed_product_id)?.feed_name||"—",
-   qty:qty(x.quantity),
-   cost:money(x.total_cost)
-  })),
-  [
-   {key:"date"},
-   {key:"no"},
-   {key:"batch"},
-   {key:"product"},
-   {key:"qty",num:true},
-   {key:"cost",num:true}
-  ]
- );
+ rows("feedUsageBody",usages.map(x=>({
+  date:dateText(x.usage_date),
+  no:x.usage_no||"—",
+  batch:batchMap.get(x.fish_batch_id)?.batch_code||"—",
+  product:products.find(p=>p.id===x.feed_product_id)?.feed_name||"—",
+  qty:qty(x.quantity),
+  cost:money(x.total_cost)
+ })),[
+  {key:"date"},{key:"no"},{key:"batch"},{key:"product"},
+  {key:"qty",num:true},{key:"cost",num:true}
+ ]);
 
- rows(
-  "feedStockBody",
-  (data.feed_stock_balances||[]).map(x=>({
-   product:products.find(p=>p.id===x.feed_product_id)?.feed_name||"—",
-   qty:qty(x.quantity_on_hand),
-   avg:money(x.average_unit_cost),
-   value:money(x.inventory_value)
-  })),
-  [
-   {key:"product"},
-   {key:"qty",num:true},
-   {key:"avg",num:true},
-   {key:"value",num:true}
-  ]
- );
+ rows("feedStockBody",(data.feed_stock_balances||[]).map(x=>({
+  product:products.find(p=>p.id===x.feed_product_id)?.feed_name||"—",
+  qty:qty(x.quantity_on_hand),
+  avg:money(x.average_unit_cost),
+  value:money(x.inventory_value)
+ })),[
+  {key:"product"},{key:"qty",num:true},{key:"avg",num:true},{key:"value",num:true}
+ ]);
 
- // Sales
+ /* SALES */
 
- rows(
-  "salesBody",
-  sales.map(x=>({
-   date:dateText(x.sale_date),
-   invoice:x.invoice_no||"—",
-   customer:x.customer_name||"—",
-   status:x.status,
-   total:money(x.grand_total),
-   paid:money(x.paid_amount),
-   due:money(x.due_amount)
-  })),
-  [
-   {key:"date"},
-   {key:"invoice"},
-   {key:"customer"},
-   {key:"status"},
-   {key:"total",num:true},
-   {key:"paid",num:true},
-   {key:"due",num:true}
-  ]
- );
+ rows("salesBody",sales.map(x=>({
+  date:dateText(x.sale_date),
+  invoice:x.invoice_no||"—",
+  customer:x.customer_name||"—",
+  status:x.status,
+  total:money(x.grand_total),
+  paid:money(x.paid_amount),
+  due:money(x.due_amount)
+ })),[
+  {key:"date"},{key:"invoice"},{key:"customer"},{key:"status"},
+  {key:"total",num:true},{key:"paid",num:true},{key:"due",num:true}
+ ]);
 
  const salesMap=new Map((data.sales||[]).map(s=>[s.id,s]));
 
- rows(
-  "paymentsBody",
-  pays.map(p=>{
-   const s=salesMap.get(p.sale_id)||{};
+ rows("paymentsBody",pays.map(p=>{
+  const s=salesMap.get(p.sale_id)||{};
+  return {
+   date:dateText(p.payment_date),
+   invoice:s.invoice_no||"—",
+   customer:s.customer_name||"—",
+   method:p.payment_method||"—",
+   ref:p.transaction_reference||"—",
+   amount:money(p.amount)
+  };
+ }),[
+  {key:"date"},{key:"invoice"},{key:"customer"},
+  {key:"method"},{key:"ref"},{key:"amount",num:true}
+ ]);
 
-   return {
-    date:dateText(p.payment_date),
-    invoice:s.invoice_no||"—",
-    customer:s.customer_name||"—",
-    method:p.payment_method||"—",
-    ref:p.transaction_reference||"—",
-    amount:money(p.amount)
-   };
-  }),
-  [
-   {key:"date"},
-   {key:"invoice"},
-   {key:"customer"},
-   {key:"method"},
-   {key:"ref"},
-   {key:"amount",num:true}
-  ]
- );
-
- // P&L and Trial Balance
+ /* PROFIT AND LOSS */
 
  const pl=byAccount.filter(x=>
   ["income","expense"].includes(String(x.a.account_type).toLowerCase())
  );
 
- rows(
-  "plBody",
-  pl.map(x=>({
+ rows("plBody",pl.map(x=>({
+  code:x.a.account_code,
+  name:x.a.account_name,
+  type:x.a.account_type,
+  income:String(x.a.account_type).toLowerCase()==="income"?money(Math.max(0,x.bal)):"—",
+  expense:String(x.a.account_type).toLowerCase()==="expense"?money(Math.max(0,x.bal)):"—"
+ })),[
+  {key:"code"},{key:"name"},{key:"type"},{key:"income",num:true},{key:"expense",num:true}
+ ]);
+
+ document.getElementById("plFoot").innerHTML=
+ `<tr class="total-row"><th colspan="3">Total</th><th class="num">${money(totals.income)}</th><th class="num">${money(totals.expense)}</th></tr>`;
+
+ /* TRIAL BALANCE */
+
+ let td=0,tc=0;
+
+ const trial=byAccount.filter(x=>x.a.is_active).map(x=>{
+  const db=Math.max(0,x.debit-x.credit);
+  const cr=Math.max(0,x.credit-x.debit);
+  td+=db;
+  tc+=cr;
+
+  return {
    code:x.a.account_code,
    name:x.a.account_name,
    type:x.a.account_type,
-   income:String(x.a.account_type).toLowerCase()==="income"
-    ?money(Math.max(0,x.bal))
-    :"—",
-   expense:String(x.a.account_type).toLowerCase()==="expense"
-    ?money(Math.max(0,x.bal))
-    :"—"
-  })),
-  [
-   {key:"code"},
-   {key:"name"},
-   {key:"type"},
-   {key:"income",num:true},
-   {key:"expense",num:true}
-  ]
- );
+   debit:money(db),
+   credit:money(cr)
+  };
+ });
 
- document.getElementById("plFoot").innerHTML=`
-  <tr class="total-row">
-   <th colspan="3">Total</th>
-   <th class="num">${money(totals.income)}</th>
-   <th class="num">${money(totals.expense)}</th>
-  </tr>
- `;
+ rows("trialBody",trial,[
+  {key:"code"},{key:"name"},{key:"type"},{key:"debit",num:true},{key:"credit",num:true}
+ ]);
 
- let td=0;
- let tc=0;
+ document.getElementById("trialFoot").innerHTML=
+ `<tr class="total-row"><th colspan="3">Total</th><th class="num">${money(td)}</th><th class="num">${money(tc)}</th></tr>`;
 
- const trial=byAccount
-  .filter(x=>x.a.is_active)
-  .map(x=>{
+ /* JOURNAL REGISTER */
 
-   const db=Math.max(0,x.debit-x.credit);
-   const cr=Math.max(0,x.credit-x.debit);
+ rows("journalBody",journals.map(j=>({
+  date:dateText(j.voucher_date),
+  voucher:j.voucher_no||"—",
+  type:j.voucher_type||"—",
+  source:j.source_module||"Manual",
+  description:j.description||"—",
+  status:j.status,
+  debit:money(j.total_debit),
+  credit:money(j.total_credit)
+ })),[
+  {key:"date"},{key:"voucher"},{key:"type"},{key:"source"},
+  {key:"description"},{key:"status"},{key:"debit",num:true},{key:"credit",num:true}
+ ]);
 
-   td+=db;
-   tc+=cr;
-
-   return {
-    code:x.a.account_code,
-    name:x.a.account_name,
-    type:x.a.account_type,
-    debit:money(db),
-    credit:money(cr)
-   };
-
-  });
-
- rows(
-  "trialBody",
-  trial,
-  [
-   {key:"code"},
-   {key:"name"},
-   {key:"type"},
-   {key:"debit",num:true},
-   {key:"credit",num:true}
-  ]
- );
-
- document.getElementById("trialFoot").innerHTML=`
-  <tr class="total-row">
-   <th colspan="3">Total</th>
-   <th class="num">${money(td)}</th>
-   <th class="num">${money(tc)}</th>
-  </tr>
- `;
-
- rows(
-  "journalBody",
-  journals.map(j=>({
-   date:dateText(j.voucher_date),
-   voucher:j.voucher_no||"—",
-   type:j.voucher_type||"—",
-   source:j.source_module||"Manual",
-   description:j.description||"—",
-   status:j.status,
-   debit:money(j.total_debit),
-   credit:money(j.total_credit)
-  })),
-  [
-   {key:"date"},
-   {key:"voucher"},
-   {key:"type"},
-   {key:"source"},
-   {key:"description"},
-   {key:"status"},
-   {key:"debit",num:true},
-   {key:"credit",num:true}
-  ]
- );
-
- // Cash/bank
+ /* CASH AND BANK */
 
  const cash=data.cash_bank_accounts||[];
 
- rows(
-  "cashBody",
-  cash.map(x=>({
-   name:x.account_name,
-   type:x.account_type,
-   bank:x.bank_name||"—",
-   opening:money(x.opening_balance),
-   status:x.is_active?"Active":"Inactive"
-  })),
-  [
-   {key:"name"},
-   {key:"type"},
-   {key:"bank"},
-   {key:"opening",num:true},
-   {key:"status"}
-  ]
- );
+ rows("cashBody",cash.map(x=>({
+  name:x.account_name,
+  type:x.account_type,
+  bank:x.bank_name||"—",
+  opening:money(x.opening_balance),
+  status:x.is_active?"Active":"Inactive"
+ })),[
+  {key:"name"},{key:"type"},{key:"bank"},{key:"opening",num:true},{key:"status"}
+ ]);
 
- const cashIds=new Set(
-  cash.map(x=>x.account_id).filter(Boolean)
- );
+ rows("cashMovementBody",cash.map(a=>{
+  const acctId=a.account_id||a.id;
+  const ls=lines.filter(l=>l.account_id===acctId);
+  const d=ls.reduce((s,l)=>s+n(l.debit),0);
+  const c=ls.reduce((s,l)=>s+n(l.credit),0);
 
- const cashLines=lines.filter(l=>cashIds.has(l.account_id));
-
- rows(
-  "cashMovementBody",
-  cash.map(a=>{
-
-   const acctId=a.account_id||a.id;
-
-   const ls=lines.filter(l=>l.account_id===acctId);
-
-   const d=ls.reduce((s,l)=>s+n(l.debit),0);
-   const c=ls.reduce((s,l)=>s+n(l.credit),0);
-
-   return {
-    name:a.account_name,
-    debit:money(d),
-    credit:money(c),
-    net:money(d-c)
-   };
-
-  }),
-  [
-   {key:"name"},
-   {key:"debit",num:true},
-   {key:"credit",num:true},
-   {key:"net",num:true}
-  ]
- );
-
+  return {
+   name:a.account_name,
+   debit:money(d),
+   credit:money(c),
+   net:money(d-c)
+  };
+ }),[
+  {key:"name"},{key:"debit",num:true},{key:"credit",num:true},{key:"net",num:true}
+ ]);
 }
 
 initialize();
 </script>
+
 </body>
 </html>
