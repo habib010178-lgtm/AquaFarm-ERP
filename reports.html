@@ -13,141 +13,164 @@
 body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
 
 header{
- background:#123b63;color:#fff;padding:16px 25px;
+ background:#123b63;color:#fff;padding:15px 22px;
  display:flex;justify-content:space-between;align-items:center;
  gap:12px;flex-wrap:wrap
 }
-header h1{font-size:21px;margin:0 0 5px}
+header h1{font-size:20px;margin:0 0 5px}
 header small{color:#dbeafe}
 
 button{
- border:0;border-radius:7px;padding:9px 13px;
- cursor:pointer;font-weight:700
+ border:0;border-radius:6px;padding:8px 12px;
+ cursor:pointer;font-weight:700;font-size:12px
 }
 .btn{background:#1d4ed8;color:#fff}
 .btn-light{background:#e2e8f0;color:#1e293b}
 button:disabled{opacity:.55;cursor:not-allowed}
 
 .container{
- width:100%;max-width:1240px;margin:0 auto;
- padding:22px 25px
+ width:100%;max-width:1220px;margin:0 auto;
+ padding:19px 22px
 }
 
 .toolbar,.panel,.stat,.chart-card{
- background:#fff;border-radius:10px;
- box-shadow:0 2px 9px #0f172a0a
+ background:#fff;border-radius:9px;
+ box-shadow:0 2px 8px #0f172a0a
 }
 .toolbar{
- padding:13px;margin-bottom:15px;
- display:flex;gap:10px;align-items:end;flex-wrap:wrap
+ padding:12px;margin-bottom:14px;
+ display:flex;gap:9px;align-items:end;flex-wrap:wrap
 }
 .field{display:flex;flex-direction:column;gap:5px}
 label{font-size:11px;font-weight:700;color:#475569}
 input,select{
- padding:9px;border:1px solid #cbd5e1;
- border-radius:7px;min-width:140px;font:inherit;font-size:13px
+ padding:8px;border:1px solid #cbd5e1;
+ border-radius:6px;min-width:125px;font:inherit;font-size:12px
 }
 
 #message{
- padding:10px 12px;border-radius:7px;
- margin-bottom:13px;background:#dbeafe;color:#1e40af;
- font-size:13px
+ padding:9px 11px;border-radius:7px;
+ margin-bottom:12px;background:#dbeafe;color:#1e40af;
+ font-size:12px
 }
 #message.error{background:#fee2e2;color:#991b1b}
 #message.success{background:#dcfce7;color:#166534}
 
 .cards{
  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
- gap:11px;margin-bottom:17px
+ gap:10px;margin-bottom:15px
 }
-.stat{padding:13px;border-left:3px solid #2563eb}
-.stat small{color:#64748b;font-weight:700;font-size:11px}
+.stat{padding:12px;border-left:3px solid #2563eb}
+.stat small{color:#64748b;font-weight:700;font-size:10px}
 .stat strong{
- display:block;font-size:20px;color:#1e40af;
- margin-top:7px;overflow-wrap:anywhere
+ display:block;font-size:19px;color:#1e40af;
+ margin-top:6px;overflow-wrap:anywhere
 }
 
 .section-title{
- font-size:17px;color:#123b63;margin:20px 0 12px
+ font-size:16px;color:#123b63;margin:18px 0 11px
 }
 
-/* THREE COMPACT CHARTS PER ROW */
 .chart-grid{
  display:grid;
  grid-template-columns:repeat(3,minmax(0,1fr));
- gap:12px;margin-bottom:17px
+ gap:11px;margin-bottom:15px
 }
 .chart-card{
- padding:12px;min-width:0;border:1px solid #edf1f5
+ padding:11px;min-width:0;border:1px solid #edf1f5
 }
 .chart-card h3{
- margin:0 0 4px;font-size:13px;color:#123b63;
+ margin:0 0 4px;font-size:12px;color:#123b63;
  line-height:1.35
 }
 .chart-card p{
- margin:0 0 8px;font-size:10px;color:#64748b;
+ margin:0 0 7px;font-size:10px;color:#64748b;
  line-height:1.4
 }
-.chart-area{
- position:relative;width:100%;height:175px
-}
+.chart-area{position:relative;width:100%;height:170px}
 .chart-area canvas{width:100%!important;height:100%!important}
 .chart-empty{
  display:none;position:absolute;inset:0;
  align-items:center;justify-content:center;
- text-align:center;color:#94a3b8;font-size:12px;
+ text-align:center;color:#94a3b8;font-size:11px;
  background:#fff
 }
 
 .nav{
- display:flex;gap:6px;flex-wrap:wrap;margin:17px 0
+ display:flex;gap:5px;flex-wrap:wrap;margin:16px 0
 }
-.nav button{background:#dbe4ef;color:#1e293b;font-size:12px}
+.nav button{background:#dbe4ef;color:#1e293b;font-size:11px}
 .nav button.active{background:#123b63;color:white}
 
-.panel{padding:15px;margin-bottom:15px}
-.panel h2{font-size:16px;margin:0 0 12px;color:#123b63}
+.panel{padding:13px;margin-bottom:13px}
+.panel h2{font-size:14px;margin:0 0 11px;color:#123b63}
 .section{display:none}
 .section.active{display:block}
-.table-wrap{overflow-x:auto}
 
-table{border-collapse:collapse;width:100%;min-width:620px}
-th,td{
- padding:9px;border-bottom:1px solid #e2e8f0;
- text-align:left;font-size:12px
+.table-wrap{
+ overflow-x:auto;
+ width:100%;
 }
-th{background:#eff6ff;color:#1e3a5f;white-space:nowrap}
+table{
+ border-collapse:collapse;
+ width:max-content;
+ min-width:0;
+ max-width:100%;
+}
+th,td{
+ padding:7px 9px;border-bottom:1px solid #e2e8f0;
+ text-align:left;font-size:11px;white-space:nowrap
+}
+th{background:#eff6ff;color:#1e3a5f}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-.total-row{font-weight:700;background:#f8fafc}
-.muted{color:#64748b;font-size:12px}
-.empty{text-align:center;padding:22px;color:#64748b}
-.note{font-size:11px;color:#64748b;line-height:1.5;margin-top:9px}
+.total-row{font-weight:700;background:#f1f5f9}
+.muted{color:#64748b;font-size:11px}
+.empty{text-align:center;padding:18px;color:#64748b}
+.note{font-size:10px;color:#64748b;line-height:1.5;margin-top:8px}
+
 .report-head{
  display:flex;justify-content:space-between;
- align-items:center;gap:10px;flex-wrap:wrap
+ align-items:center;gap:9px;flex-wrap:wrap
 }
 .inventory-notice{
  background:#f8fafc;border:1px dashed #cbd5e1;
- border-radius:8px;padding:15px;color:#64748b;
- font-size:13px;line-height:1.6
+ border-radius:8px;padding:14px;color:#64748b;
+ font-size:12px;line-height:1.6
 }
+.report-controls{
+ display:flex;gap:9px;align-items:end;flex-wrap:wrap;
+ margin-bottom:12px
+}
+.report-controls .field select{min-width:100px}
+.matrix-wrap{overflow-x:auto;width:100%}
+.matrix{
+ width:max-content;min-width:1120px;max-width:none
+}
+.matrix th,.matrix td{padding:7px 8px;text-align:right}
+.matrix th:first-child,.matrix td:first-child{text-align:left}
+.matrix th:first-child,.matrix td:first-child{min-width:190px}
+.matrix th:last-child,.matrix td:last-child{font-weight:700}
+.matrix tfoot th,.matrix tfoot td{
+ background:#eaf1f9;font-weight:700;border-top:2px solid #94a3b8
+}
+.matrix .grand-total{background:#dbeafe;color:#123b63}
 
 @media(max-width:950px){
- .container{max-width:100%;padding:18px}
+ .container{max-width:100%;padding:16px}
  .chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){
- .container{padding:11px}
+ .container{padding:10px}
  .chart-grid{grid-template-columns:1fr}
  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .stat{padding:11px}
- .stat strong{font-size:17px}
- .panel,.chart-card{padding:12px}
- header{padding:13px}
- header h1{font-size:18px}
- input,select{min-width:125px}
- .chart-area{height:210px}
+ .stat{padding:10px}
+ .stat strong{font-size:16px}
+ .panel,.chart-card{padding:11px}
+ header{padding:12px}
+ header h1{font-size:17px}
+ input,select{min-width:115px}
+ .chart-area{height:195px}
 }
 
 @media print{
@@ -158,14 +181,15 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  .container{max-width:none;padding:0}
  .section{display:none!important}
  .section.active{display:block!important}
- .panel,.stat,.chart-card{box-shadow:none;padding:7px}
+ .panel,.stat,.chart-card{box-shadow:none;padding:6px}
  .cards{grid-template-columns:repeat(4,1fr)}
  .chart-grid{grid-template-columns:repeat(3,1fr)}
- .chart-area{height:150px}
- table{min-width:0}
- th,td{font-size:9pt;padding:5px;border:1px solid #aaa}
+ .chart-area{height:145px}
+ table{max-width:none}
+ th,td{font-size:8pt;padding:5px;border:1px solid #aaa}
  th{background:#eee!important;color:#000}
- @page{size:A4 landscape;margin:10mm}
+ .matrix{min-width:0;width:100%}
+ @page{size:A4 landscape;margin:9mm}
 }
 </style>
 </head>
@@ -214,7 +238,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
  <!-- OVERVIEW -->
  <section id="overview" class="section active">
-
   <h2 class="section-title">Farm Performance Analytics</h2>
 
   <div class="chart-grid">
@@ -289,8 +312,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <h3>General Inventory</h3>
     <p>Inventory database connection status</p>
     <div class="chart-area" style="display:flex;align-items:center;justify-content:center;text-align:center">
-     <div style="color:#94a3b8;font-size:12px;line-height:1.6">
-      <strong style="font-size:14px;color:#64748b">Not Connected</strong><br>
+     <div style="color:#94a3b8;font-size:11px;line-height:1.6">
+      <strong style="font-size:13px;color:#64748b">Not Connected</strong><br>
       General Inventory data will appear after database integration.
      </div>
     </div>
@@ -312,20 +335,24 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
    <p class="note">
     Financial Income, Expense and Profit/Loss are calculated from posted accounting journal lines only.
     Sales and feed figures are operational reports and are not added again to accounting totals.
-    Feed Stock is a current stock snapshot, not a historical balance for the selected date range.
+    Feed Stock is a current stock snapshot.
    </p>
   </div>
  </section>
 
+ <!-- NAVIGATION -->
  <div class="nav">
   <button class="active" data-tab="overview" onclick="showTab('overview',this)">Overview</button>
   <button data-tab="farm" onclick="showTab('farm',this)">Farm & Pond</button>
   <button data-tab="production" onclick="showTab('production',this)">Production</button>
   <button data-tab="feed" onclick="showTab('feed',this)">Feed</button>
   <button data-tab="sales" onclick="showTab('sales',this)">Sales</button>
+  <button data-tab="expense" onclick="showTab('expense',this)">Expense</button>
+  <button data-tab="income" onclick="showTab('income',this)">Income</button>
   <button data-tab="finance" onclick="showTab('finance',this)">Finance</button>
   <button data-tab="cash" onclick="showTab('cash',this)">Cash & Bank</button>
-  <button data-tab="accounting" onclick="showTab('accounting',this)">Accounting</button>
+  <button data-tab="trial" onclick="showTab('trial',this)">Trial Balance</button>
+  <button data-tab="journal" onclick="showTab('journal',this)">Journal Register</button>
   <button data-tab="inventory" onclick="showTab('inventory',this)">Inventory</button>
  </div>
 
@@ -438,6 +465,26 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
 
   <div class="panel">
+   <div class="report-head">
+    <h2>Monthly Sales Report</h2>
+    <div class="report-controls">
+     <div class="field">
+      <label for="salesYear">Report Year</label>
+      <select id="salesYear" onchange="renderMonthlySales()"></select>
+     </div>
+    </div>
+   </div>
+   <div class="table-wrap">
+    <table>
+     <thead><tr><th>Month</th><th class="num">Invoices</th><th class="num">Sales Amount</th></tr></thead>
+     <tbody id="monthlySalesBody"></tbody>
+     <tfoot id="monthlySalesFoot"></tfoot>
+    </table>
+   </div>
+   <p class="note">Monthly totals are calculated from posted sales invoices using the invoice date.</p>
+  </div>
+
+  <div class="panel">
    <h2>Customer Payment Report</h2>
    <div class="table-wrap">
     <table>
@@ -448,10 +495,76 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
  </section>
 
+ <!-- EXPENSE -->
+ <section id="expense" class="section">
+  <div class="panel">
+   <div class="report-head">
+    <h2>Monthly Expense Report</h2>
+    <div class="report-controls">
+     <div class="field">
+      <label for="expenseYear">Report Year</label>
+      <select id="expenseYear" onchange="renderMonthlyMatrices()"></select>
+     </div>
+     <button class="btn-light" onclick="window.print()">Print Expense</button>
+    </div>
+   </div>
+   <div class="matrix-wrap">
+    <table class="matrix">
+     <thead id="expenseMatrixHead"></thead>
+     <tbody id="expenseMatrixBody"></tbody>
+     <tfoot id="expenseMatrixFoot"></tfoot>
+    </table>
+   </div>
+   <p class="note">
+    Source: Posted accounting journal entries. Each expense account is shown month by month.
+    Row totals and monthly totals are calculated from the same journal lines.
+   </p>
+  </div>
+ </section>
+
+ <!-- INCOME -->
+ <section id="income" class="section">
+  <div class="panel">
+   <div class="report-head">
+    <h2>Monthly Income Report</h2>
+    <div class="report-controls">
+     <div class="field">
+      <label for="incomeYear">Report Year</label>
+      <select id="incomeYear" onchange="renderMonthlyMatrices()"></select>
+     </div>
+     <button class="btn-light" onclick="window.print()">Print Income</button>
+    </div>
+   </div>
+   <div class="matrix-wrap">
+    <table class="matrix">
+     <thead id="incomeMatrixHead"></thead>
+     <tbody id="incomeMatrixBody"></tbody>
+     <tfoot id="incomeMatrixFoot"></tfoot>
+    </table>
+   </div>
+   <p class="note">
+    Source: Posted accounting journal entries. Each income account is shown month by month.
+    Row totals and monthly totals are calculated from the same journal lines.
+   </p>
+  </div>
+ </section>
+
  <!-- FINANCE -->
  <section id="finance" class="section">
   <div class="panel">
-   <h2>Profit & Loss Summary</h2>
+   <h2>Profit & Loss Analysis</h2>
+   <div class="chart-grid">
+    <div class="chart-card">
+     <h3>Income vs Expense</h3>
+     <p>Posted accounting totals</p>
+     <div class="chart-area"><canvas id="plChart"></canvas><div class="chart-empty" id="plChartEmpty">No financial records</div></div>
+    </div>
+    <div class="chart-card">
+     <h3>Net Profit / Loss</h3>
+     <p>Income minus expense</p>
+     <div class="chart-area"><canvas id="profitChart"></canvas><div class="chart-empty" id="profitChartEmpty">No financial records</div></div>
+    </div>
+   </div>
    <div class="table-wrap">
     <table>
      <thead><tr><th>Account Code</th><th>Account</th><th>Type</th><th class="num">Income</th><th class="num">Expense</th></tr></thead>
@@ -459,7 +572,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
      <tfoot id="plFoot"></tfoot>
     </table>
    </div>
-   <p class="note">Based on posted accounting entries only.</p>
+   <p class="note">Based on posted accounting entries only. The date filter above applies to this report.</p>
   </div>
  </section>
 
@@ -486,8 +599,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
  </section>
 
- <!-- ACCOUNTING -->
- <section id="accounting" class="section">
+ <!-- TRIAL BALANCE -->
+ <section id="trial" class="section">
   <div class="panel">
    <h2>Trial Balance</h2>
    <div class="table-wrap">
@@ -498,7 +611,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     </table>
    </div>
   </div>
+ </section>
 
+ <!-- JOURNAL REGISTER -->
+ <section id="journal" class="section">
   <div class="panel">
    <h2>Journal Register</h2>
    <div class="table-wrap">
@@ -532,6 +648,9 @@ const SUPABASE_ANON_KEY="sb_publishable_1l7snNDxYv9llPiiaSPEuw_pRerlZv1";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
 let farm=null,data={},loadErrors=[],chartInstances={};
+
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const SHORT_MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
 const n=v=>Number(v||0);
 const money=v=>"৳ "+n(v).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -623,10 +742,11 @@ async function initialize(){
   document.getElementById("farmName").textContent=farm.farm_name+" ("+farm.farm_code+")";
 
   await loadData();
+  prepareYearSelectors();
   renderAll();
 
   msg(loadErrors.length
-   ?"Loaded with some unavailable report sources. Check browser console if needed."
+   ?"Loaded with some unavailable report sources. Some reports may not show data."
    :"All available report data loaded.",
    "success");
 
@@ -693,6 +813,32 @@ async function loadData(){
  data.feed_usages=data.feed_usages.filter(x=>batchSet.has(x.fish_batch_id));
 }
 
+/* YEAR SELECTORS */
+
+function prepareYearSelectors(){
+ const currentYear=new Date().getFullYear();
+ const years=new Set([currentYear]);
+
+ (data.journal_entries||[]).forEach(x=>{
+  const y=Number(String(x.voucher_date||"").slice(0,4));
+  if(y>1900)years.add(y);
+ });
+
+ (data.sales||[]).forEach(x=>{
+  const y=Number(String(x.sale_date||"").slice(0,4));
+  if(y>1900)years.add(y);
+ });
+
+ const sorted=[...years].sort((a,b)=>b-a);
+
+ ["expenseYear","incomeYear","salesYear"].forEach(id=>{
+  const el=document.getElementById(id);
+  const old=Number(el.value);
+  el.innerHTML=sorted.map(y=>`<option value="${y}">${y}</option>`).join("");
+  el.value=sorted.includes(old)?old:String(currentYear);
+ });
+}
+
 /* CHART HELPERS */
 
 function drawChart(id,type,labels,datasets,options={}){
@@ -729,16 +875,11 @@ function drawChart(id,type,labels,datasets,options={}){
  const compactOptions={
   responsive:true,
   maintainAspectRatio:false,
-  animation:{duration:350},
+  animation:{duration:300},
   plugins:{
    legend:{
     position:"bottom",
-    labels:{
-     boxWidth:9,
-     boxHeight:9,
-     padding:8,
-     font:{size:9}
-    }
+    labels:{boxWidth:9,boxHeight:9,padding:7,font:{size:9}}
    },
    tooltip:{enabled:true}
   },
@@ -763,8 +904,14 @@ function drawChart(id,type,labels,datasets,options={}){
 }
 
 function monthKey(date){
- const d=String(date||"").slice(0,7);
- return d||"Unknown";
+ return String(date||"").slice(0,7);
+}
+
+function accountAmount(line,account){
+ const debit=n(line.debit);
+ const credit=n(line.credit);
+ const normal=String(account.normal_balance||"").toLowerCase();
+ return normal==="debit"?debit-credit:credit-debit;
 }
 
 function aggregateByAccount(lines,journals,accounts,accountType){
@@ -779,16 +926,11 @@ function aggregateByAccount(lines,journals,accounts,accountType){
 
   if(String(account.account_type||"").toLowerCase()!==accountType)return;
 
-  const normal=String(account.normal_balance||"").toLowerCase();
-  const debit=n(line.debit);
-  const credit=n(line.credit);
-  const amount=normal==="debit"?debit-credit:credit-debit;
-
-  const positive=Math.max(0,amount);
-  if(positive<=0)return;
+  const amount=accountAmount(line,account);
+  if(amount<=0)return;
 
   const name=account.account_name||account.account_code||"Unnamed";
-  result[name]=(result[name]||0)+positive;
+  result[name]=(result[name]||0)+amount;
  });
 
  return result;
@@ -805,11 +947,10 @@ function drawOverviewCharts(ponds,batches,harv,mort,journals,lines,accounts,sale
  );
 
  const activeBatches=batches.filter(x=>String(x.status||"").toLowerCase()==="active").length;
- const otherBatches=batches.length-activeBatches;
 
  drawChart("batchChart","doughnut",
   ["Active","Other"],
-  [{label:"Batches",data:[activeBatches,otherBatches]}]
+  [{label:"Batches",data:[activeBatches,batches.length-activeBatches]}]
  );
 
  const totalPaid=sales.reduce((s,x)=>s+n(x.paid_amount),0);
@@ -830,13 +971,10 @@ function drawOverviewCharts(ponds,batches,harv,mort,journals,lines,accounts,sale
  });
 
  const productionLabels=Object.keys(productionMap);
- drawChart("productionChart","bar",
-  productionLabels,
-  [{
-   label:"Harvest Weight (kg)",
-   data:productionLabels.map(x=>productionMap[x])
-  }]
- );
+
+ drawChart("productionChart","bar",productionLabels,[
+  {label:"Harvest Weight (kg)",data:productionLabels.map(x=>productionMap[x])}
+ ]);
 
  const harvestCount=harv.reduce((s,x)=>s+n(x.fish_count),0);
  const mortalityCount=mort.reduce((s,x)=>s+n(x.quantity),0);
@@ -846,38 +984,35 @@ function drawOverviewCharts(ponds,batches,harv,mort,journals,lines,accounts,sale
   [{label:"Fish Count",data:[harvestCount,mortalityCount]}]
  );
 
- /* ACCOUNT-WISE INCOME AND EXPENSE */
  const incomeAccounts=aggregateByAccount(lines,journals,accounts,"income");
  const incomeLabels=Object.keys(incomeAccounts).sort((a,b)=>incomeAccounts[b]-incomeAccounts[a]);
 
- drawChart("incomeAccountChart","doughnut",
-  incomeLabels,
-  [{label:"Income (BDT)",data:incomeLabels.map(x=>incomeAccounts[x])}]
- );
+ drawChart("incomeAccountChart","doughnut",incomeLabels,[
+  {label:"Income (BDT)",data:incomeLabels.map(x=>incomeAccounts[x])}
+ ]);
 
  const expenseAccounts=aggregateByAccount(lines,journals,accounts,"expense");
  const expenseLabels=Object.keys(expenseAccounts).sort((a,b)=>expenseAccounts[b]-expenseAccounts[a]);
 
- drawChart("expenseAccountChart","doughnut",
-  expenseLabels,
-  [{label:"Expense (BDT)",data:expenseLabels.map(x=>expenseAccounts[x])}]
- );
+ drawChart("expenseAccountChart","doughnut",expenseLabels,[
+  {label:"Expense (BDT)",data:expenseLabels.map(x=>expenseAccounts[x])}
+ ]);
 
- /* MONTHLY SALES */
  const monthlySales={};
+
  sales.forEach(s=>{
   const m=monthKey(s.sale_date);
-  monthlySales[m]=(monthlySales[m]||0)+n(s.grand_total);
+  if(m)monthlySales[m]=(monthlySales[m]||0)+n(s.grand_total);
  });
+
  const salesMonths=Object.keys(monthlySales).sort();
 
- drawChart("monthlySalesChart","bar",
-  salesMonths,
-  [{label:"Sales (BDT)",data:salesMonths.map(m=>monthlySales[m])}]
- );
+ drawChart("monthlySalesChart","bar",salesMonths,[
+  {label:"Sales (BDT)",data:salesMonths.map(m=>monthlySales[m])}
+ ]);
 
- /* MONTHLY FEED PURCHASES */
  const monthlyPurchases={};
+
  purchases.forEach(p=>{
   const items=purchaseItems.filter(i=>i.purchase_id===p.id);
   const itemTotal=items.reduce((sum,i)=>sum+n(i.quantity)*n(i.unit_price),0);
@@ -885,16 +1020,15 @@ function drawOverviewCharts(ponds,batches,harv,mort,journals,lines,accounts,sale
   const purchaseCost=items.length?calculated:n(p.total_amount);
 
   const m=monthKey(p.purchase_date);
-  monthlyPurchases[m]=(monthlyPurchases[m]||0)+Math.max(0,purchaseCost);
+  if(m)monthlyPurchases[m]=(monthlyPurchases[m]||0)+purchaseCost;
  });
+
  const purchaseMonths=Object.keys(monthlyPurchases).sort();
 
- drawChart("monthlyPurchaseChart","bar",
-  purchaseMonths,
-  [{label:"Feed Purchases (BDT)",data:purchaseMonths.map(m=>monthlyPurchases[m])}]
- );
+ drawChart("monthlyPurchaseChart","bar",purchaseMonths,[
+  {label:"Feed Purchases (BDT)",data:purchaseMonths.map(m=>monthlyPurchases[m])}
+ ]);
 
- /* CURRENT FEED STOCK VALUE */
  const productMap=new Map(products.map(p=>[p.id,p]));
  const stockValue={};
 
@@ -906,12 +1040,10 @@ function drawOverviewCharts(ponds,batches,harv,mort,journals,lines,accounts,sale
 
  const stockLabels=Object.keys(stockValue).filter(k=>stockValue[k]>0);
 
- drawChart("feedStockChart","doughnut",
-  stockLabels,
-  [{label:"Stock Value (BDT)",data:stockLabels.map(x=>stockValue[x])}]
- );
+ drawChart("feedStockChart","doughnut",stockLabels,[
+  {label:"Stock Value (BDT)",data:stockLabels.map(x=>stockValue[x])}
+ ]);
 
- /* MONTHLY ACCOUNTING FINANCIAL TREND */
  const entryMap=new Map(journals.map(j=>[j.id,j]));
  const accountMap=new Map(accounts.map(a=>[a.id,a]));
  const monthly={};
@@ -922,29 +1054,154 @@ function drawOverviewCharts(ponds,batches,harv,mort,journals,lines,accounts,sale
   if(!entry||!account)return;
 
   const month=monthKey(entry.voucher_date);
+  if(!month)return;
+
   if(!monthly[month])monthly[month]={income:0,expense:0};
 
   const type=String(account.account_type||"").toLowerCase();
-  const normal=String(account.normal_balance||"").toLowerCase();
+  const amount=accountAmount(line,account);
 
-  const debit=n(line.debit);
-  const credit=n(line.credit);
-  const amount=normal==="debit"?debit-credit:credit-debit;
-
-  if(type==="income")monthly[month].income+=Math.max(0,amount);
-  if(type==="expense")monthly[month].expense+=Math.max(0,amount);
+  if(type==="income")monthly[month].income+=amount;
+  if(type==="expense")monthly[month].expense+=amount;
  });
 
  const months=Object.keys(monthly).sort();
 
- drawChart("financeChart","line",
-  months,
-  [
-   {label:"Income",data:months.map(m=>monthly[m].income),tension:.3},
-   {label:"Expense",data:months.map(m=>monthly[m].expense),tension:.3},
-   {label:"Net Profit / Loss",data:months.map(m=>monthly[m].income-monthly[m].expense),tension:.3}
-  ]
+ drawChart("financeChart","line",months,[
+  {label:"Income",data:months.map(m=>monthly[m].income),tension:.3},
+  {label:"Expense",data:months.map(m=>monthly[m].expense),tension:.3},
+  {label:"Net Profit / Loss",data:months.map(m=>monthly[m].income-monthly[m].expense),tension:.3}
+ ]);
+}
+
+/* MONTHLY ACCOUNT MATRICES */
+
+function getYearJournalLines(year){
+ const journals=(data.journal_entries||[]).filter(j=>
+  String(j.status||"").toLowerCase()==="posted"&&
+  String(j.voucher_date||"").slice(0,4)===String(year)
  );
+
+ const ids=new Set(journals.map(j=>j.id));
+ const lines=(data.journal_entry_lines||[]).filter(l=>ids.has(l.journal_entry_id));
+
+ return {journals,lines};
+}
+
+function renderMatrix(type,year){
+ const prefix=type==="expense"?"expense":"income";
+ const head=document.getElementById(prefix+"MatrixHead");
+ const body=document.getElementById(prefix+"MatrixBody");
+ const foot=document.getElementById(prefix+"MatrixFoot");
+
+ const {journals,lines}=getYearJournalLines(year);
+ const accounts=(data.chart_of_accounts||[]).filter(a=>
+  String(a.account_type||"").toLowerCase()===type&&a.is_active!==false
+ );
+
+ const accountMap=new Map(accounts.map(a=>[a.id,a]));
+ const journalMap=new Map(journals.map(j=>[j.id,j]));
+
+ const values=new Map();
+ const monthTotals=Array(12).fill(0);
+
+ lines.forEach(line=>{
+  const entry=journalMap.get(line.journal_entry_id);
+  const account=accountMap.get(line.account_id);
+  if(!entry||!account)return;
+
+  const monthIndex=Number(String(entry.voucher_date||"").slice(5,7))-1;
+  if(monthIndex<0||monthIndex>11)return;
+
+  const amount=accountAmount(line,account);
+  if(!values.has(account.id))values.set(account.id,Array(12).fill(0));
+
+  values.get(account.id)[monthIndex]+=amount;
+  monthTotals[monthIndex]+=amount;
+ });
+
+ const accountRows=accounts.map(a=>({
+  account:a,
+  months:values.get(a.id)||Array(12).fill(0)
+ })).filter(x=>x.months.some(v=>v!==0));
+
+ accountRows.sort((a,b)=>
+  String(a.account.account_code||"").localeCompare(String(b.account.account_code||""))
+ );
+
+ const grandTotal=monthTotals.reduce((s,v)=>s+v,0);
+
+ head.innerHTML="<tr><th>Account Head</th>"+
+  SHORT_MONTHS.map(m=>`<th>${m}</th>`).join("")+
+  "<th>Year Total</th></tr>";
+
+ if(!accountRows.length){
+  body.innerHTML=`<tr><td colspan="14" class="empty">No posted ${type} records found for ${year}</td></tr>`;
+ }else{
+  body.innerHTML=accountRows.map(row=>{
+   const rowTotal=row.months.reduce((s,v)=>s+v,0);
+
+   return `<tr>
+    <td>${esc(row.account.account_code||"")} ${esc(row.account.account_name||"Unnamed Account")}</td>
+    ${row.months.map(v=>`<td class="num">${v===0?"—":money(v)}</td>`).join("")}
+    <td class="num">${money(rowTotal)}</td>
+   </tr>`;
+  }).join("");
+ }
+
+ foot.innerHTML=`<tr class="total-row">
+  <th>Monthly Total</th>
+  ${monthTotals.map(v=>`<td class="num">${money(v)}</td>`).join("")}
+  <td class="num grand-total">${money(grandTotal)}</td>
+ </tr>`;
+}
+
+function renderMonthlyMatrices(){
+ const expenseYear=document.getElementById("expenseYear").value;
+ const incomeYear=document.getElementById("incomeYear").value;
+
+ if(expenseYear)renderMatrix("expense",expenseYear);
+ if(incomeYear)renderMatrix("income",incomeYear);
+}
+
+/* MONTHLY SALES REPORT */
+
+function renderMonthlySales(){
+ const year=Number(document.getElementById("salesYear").value);
+ if(!year)return;
+
+ const sales=(data.sales||[]).filter(s=>
+  String(s.status||"").toLowerCase()==="posted"&&
+  String(s.sale_date||"").slice(0,4)===String(year)
+ );
+
+ const totals=Array(12).fill(0);
+ const counts=Array(12).fill(0);
+
+ sales.forEach(s=>{
+  const month=Number(String(s.sale_date||"").slice(5,7))-1;
+  if(month<0||month>11)return;
+  totals[month]+=n(s.grand_total);
+  counts[month]++;
+ });
+
+ const totalAmount=totals.reduce((s,v)=>s+v,0);
+ const totalInvoices=counts.reduce((s,v)=>s+v,0);
+
+ document.getElementById("monthlySalesBody").innerHTML=MONTHS.map((m,i)=>`
+  <tr>
+   <td>${m}</td>
+   <td class="num">${counts[i]}</td>
+   <td class="num">${money(totals[i])}</td>
+  </tr>
+ `).join("");
+
+ document.getElementById("monthlySalesFoot").innerHTML=`
+  <tr class="total-row">
+   <th>Year Total</th>
+   <th class="num">${totalInvoices}</th>
+   <th class="num">${money(totalAmount)}</th>
+  </tr>`;
 }
 
 function renderAll(){
@@ -960,13 +1217,13 @@ function renderAll(){
  const growth=(data.fish_growth_records||[]).filter(x=>inPeriod(x.record_date));
 
  const sales=(data.sales||[]).filter(x=>
-  String(x.status).toLowerCase()==="posted"&&inPeriod(x.sale_date)
+  String(x.status||"").toLowerCase()==="posted"&&inPeriod(x.sale_date)
  );
 
  const pays=(data.sale_payments||[]).filter(x=>inPeriod(x.payment_date));
 
  const journals=(data.journal_entries||[]).filter(x=>
-  String(x.status).toLowerCase()==="posted"&&inPeriod(x.voucher_date)
+  String(x.status||"").toLowerCase()==="posted"&&inPeriod(x.voucher_date)
  );
 
  const postedIds=new Set(journals.map(x=>x.id));
@@ -1026,18 +1283,34 @@ function renderAll(){
   ["Accounting net profit / loss",money(totals.income-totals.expense)]
  ];
 
- rows("overviewBody",overview.map(x=>({name:x[0],value:x[1]})),[{key:"name"},{key:"value"}]);
+ rows("overviewBody",overview.map(x=>({name:x[0],value:x[1]})),[
+  {key:"name"},{key:"value"}
+ ]);
 
- /* FEED PURCHASES FOR REPORTS AND CHARTS */
+ /* FEED PURCHASES */
  const purchases=(data.feed_purchases||[]).filter(x=>
   ["posted","received"].includes(String(x.status||"").toLowerCase())&&inPeriod(x.purchase_date)
  );
+
  const purchaseItems=data.feed_purchase_items||[];
 
  /* CHARTS */
  drawOverviewCharts(
   ponds,batches,harv,mort,journals,lines,accounts,sales,
   purchases,purchaseItems,data.feed_stock_balances||[],data.feed_products||[]
+ );
+
+ /* FINANCE CHARTS */
+ drawChart("plChart","doughnut",
+  ["Income","Expense"],
+  [{label:"Amount (BDT)",data:[totals.income,totals.expense]}]
+ );
+
+ drawChart("profitChart","bar",
+  ["Income","Expense","Net Profit / Loss"],
+  [{label:"Amount (BDT)",data:[
+   totals.income,totals.expense,totals.income-totals.expense
+  ]}]
  );
 
  /* POND AND BATCH */
@@ -1050,8 +1323,13 @@ function renderAll(){
  const batchMap=new Map(batches.map(b=>[b.id,b]));
 
  rows("batchBody",batches.map(b=>{
-  const m=(data.fish_mortality_records||[]).filter(x=>x.fish_batch_id===b.id&&inPeriod(x.mortality_date)).reduce((s,x)=>s+n(x.quantity),0);
-  const h=(data.fish_harvest_records||[]).filter(x=>x.fish_batch_id===b.id&&inPeriod(x.harvest_date)).reduce((s,x)=>s+n(x.fish_count),0);
+  const m=(data.fish_mortality_records||[]).filter(x=>
+   x.fish_batch_id===b.id&&inPeriod(x.mortality_date)
+  ).reduce((s,x)=>s+n(x.quantity),0);
+
+  const h=(data.fish_harvest_records||[]).filter(x=>
+   x.fish_batch_id===b.id&&inPeriod(x.harvest_date)
+  ).reduce((s,x)=>s+n(x.fish_count),0);
 
   return {
    code:b.batch_code||b.batch_name||b.id,
@@ -1127,6 +1405,7 @@ function renderAll(){
  const usages=(data.feed_usages||[]).filter(x=>
   String(x.status||"").toLowerCase()==="posted"&&inPeriod(x.usage_date)
  );
+
  const products=data.feed_products||[];
 
  rows("feedUsageBody",usages.map(x=>({
@@ -1180,6 +1459,10 @@ function renderAll(){
   {key:"date"},{key:"invoice"},{key:"customer"},
   {key:"method"},{key:"ref"},{key:"amount",num:true}
  ]);
+
+ /* MONTHLY REPORTS */
+ renderMonthlyMatrices();
+ renderMonthlySales();
 
  /* PROFIT AND LOSS */
  const pl=byAccount.filter(x=>
