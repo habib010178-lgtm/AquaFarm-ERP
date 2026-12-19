@@ -645,41 +645,52 @@ try {
 
         }
 
+// VERIFY FARM ACCESS
 
-        // VERIFY FARM MEMBERSHIP
+        const { data: isPlatformAdminForFarm, error: platformAdminError } =
+            await supabaseClient.rpc("is_platform_admin");
 
-        const { data: membership, error: membershipError } =
-            await supabaseClient
+        if (platformAdminError) throw platformAdminError;
 
-            .from("farm_members")
+        let membership = null;
 
-            .select("farm_id, role")
+        if (isPlatformAdminForFarm === true) {
 
-            .eq("farm_id", selectedFarmId)
+            // Super Admin can access any selected active farm
+            membership = {
+                farm_id: selectedFarmId,
+                role: "platform_admin"
+            };
 
-            .eq("user_id", session.user.id)
+        } else {
 
-            .eq("status", "active")
+            // Regular Farm Owner: verify own farm membership
+            const { data, error: membershipError } =
+                await supabaseClient
+                    .from("farm_members")
+                    .select("farm_id, role")
+                    .eq("farm_id", selectedFarmId)
+                    .eq("user_id", session.user.id)
+                    .eq("status", "active")
+                    .maybeSingle();
 
-            .maybeSingle();
+            if (membershipError) throw membershipError;
 
-        if (membershipError) throw membershipError;
+            membership = data;
+        }
 
         if (!membership) {
 
             localStorage.removeItem("aquafarm_active_farm_id");
-
             localStorage.removeItem("aquafarm_active_farm_name");
-
             localStorage.removeItem("aquafarm_active_farm_role");
 
             window.location.replace("farmselection.html");
-
             return;
 
         }
 
-
+        
         // LOAD SELECTED FARM
 
         const { data: farm, error: farmError } =
