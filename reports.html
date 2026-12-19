@@ -469,7 +469,21 @@ body.printing .section.active .panel.print-target{display:block!important}
 
 <p class="note">Report generated from the selected farm's available records.</p>
 </main>
+<!-- INDIVIDUAL VOUCHER VIEW MODAL -->
+<div id="voucherViewModal" style="display:none;position:fixed;inset:0;background:#0008;z-index:9999;overflow:auto;padding:20px">
 
+ <div class="voucher-detail">
+
+  <div class="print-button-row no-print">
+   <button class="btn-light" onclick="closeVoucherView()">Close</button>
+   <button class="btn" onclick="printVoucherView()">🖨 Print / Download PDF</button>
+  </div>
+
+  <div id="voucherViewContent"></div>
+
+ </div>
+
+</div>
 <script>
 const SUPABASE_URL="https://qjutiprfupdgyvblzvlc.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_1l7snNDxYv9llPiiaSPEuw_pRerlZv1";
